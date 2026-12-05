@@ -1,5 +1,5 @@
 import { env } from "@/lib/env";
-import { queryOne } from "@/lib/db";
+import { query, queryOne } from "@/lib/db";
 import { json } from "@/lib/http";
 import { htmlToPdf } from "@/lib/pdf";
 import { renderReport, wrapReportDocument } from "@/lib/reports";
@@ -23,6 +23,24 @@ export async function GET(request: Request): Promise<Response> {
     result.database = { ok: true, ...row };
   } catch (err) {
     result.database = { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+  try {
+    // Recent orders without personal data: enough to confirm that a purchase went through.
+    result.recentOrders = await query(
+      `SELECT o.number, o.status, o.amount_total_cents AS cents, o.tax_cents AS tax,
+              (SELECT string_agg(i->>'sku', '+') FROM jsonb_array_elements(o.items) i) AS items,
+              (SELECT count(*)::int FROM reports r WHERE r.order_id = o.id AND r.status = 'ready' AND r.pdf IS NOT NULL) AS pdfs,
+              o.email_sent_at IS NOT NULL AS emailed,
+              (SELECT count(*)::int FROM consents c WHERE c.order_id = o.id) AS consents,
+              round(extract(epoch FROM (o.fulfilled_at - o.paid_at)))::int AS seconds_to_deliver,
+              to_char(o.created_at, 'YYYY-MM-DD HH24:MI') AS created
+         FROM orders o ORDER BY o.created_at DESC LIMIT 8`,
+    );
+    result.requests = await queryOne(
+      "SELECT (SELECT count(*)::int FROM withdrawal_requests) AS withdrawals, (SELECT count(*)::int FROM erasure_requests) AS erasures",
+    );
+  } catch (err) {
+    result.recentOrders = { error: err instanceof Error ? err.message : String(err) };
   }
   try {
     const started = Date.now();
