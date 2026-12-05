@@ -45,7 +45,8 @@ export type FreeLine = {
   angle: LineAngle;
   angleName: string;
   color: string;
-  theme: Theme;
+  /** Themes this line speaks to, strongest first. */
+  themes: Theme[];
   /** SVG path data in map coordinates. */
   d: string;
   label: [number, number];
@@ -56,8 +57,15 @@ export type FreeCity = {
   name: string;
   x: number;
   y: number;
+  /** Label priority: 2 = always on wide screens, 1 = when zoomed in a little, 0 = when zoomed in close. */
+  rank: 0 | 1 | 2;
   /** Lines within the orb: [line key, km]. */
   hits: [string, number][];
+};
+
+export type CityReading = {
+  timeKnown: boolean;
+  hits: { key: string; planet: string; glyph: string; color: string; angle: string; km: number; text: string; frame: string }[];
 };
 
 export type FreeMap = { lines: FreeLine[]; cities: FreeCity[] };

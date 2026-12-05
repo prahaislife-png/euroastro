@@ -1,7 +1,8 @@
 import { json } from "@/lib/http";
 import { fulfilOrder, getOrder, markOrderPaid } from "@/lib/orders";
 import { stripe } from "@/lib/stripe";
-import { isUuid, verifyToken } from "@/lib/tokens";
+import { getVoucherByOrder } from "@/lib/gifts";
+import { orderAccess } from "@/lib/tokens";
 
 export const maxDuration = 60;
 
@@ -12,8 +13,8 @@ export const maxDuration = 60;
  */
 export async function POST(request: Request, ctx: RouteContext<"/api/order/[id]/status">): Promise<Response> {
   const { id } = await ctx.params;
-  const token = new URL(request.url).searchParams.get("t");
-  if (!isUuid(id) || !verifyToken("order", id, token)) return json({ error: "not_found" }, 404);
+  const q = new URL(request.url).searchParams;
+  if (!orderAccess(id, { t: q.get("t"), g: q.get("g") })) return json({ error: "not_found" }, 404);
   let order = await getOrder(id);
   if (!order) return json({ error: "not_found" }, 404);
 
@@ -25,12 +26,13 @@ export async function POST(request: Request, ctx: RouteContext<"/api/order/[id]/
         await markOrderPaid(session);
         await fulfilOrder(id);
       }
-    } else if (order.status === "paid" && order.paid_at && Date.now() - order.paid_at.getTime() > 20_000 && order.birth) {
+    } else if (order.status === "paid" && order.paid_at && Date.now() - order.paid_at.getTime() > 20_000) {
       await fulfilOrder(id);
     }
   } catch (err) {
     console.error("order status fallback failed", id, err);
   }
   order = (await getOrder(id)) ?? order;
-  return json({ status: order.status });
+  const voucher = await getVoucherByOrder(id);
+  return json({ status: voucher && !voucher.redeemed_at && order.status === "paid" ? "gift" : order.status });
 }

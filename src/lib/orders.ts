@@ -7,6 +7,7 @@ import { toLocale } from "@/i18n/config";
 import { renderReport, wrapReportDocument } from "./reports";
 import { htmlToPdf } from "./pdf";
 import { sendOrderEmail } from "./emails";
+import { getVoucherByOrder, processPaidVoucher } from "./gifts";
 
 export type OrderStatus = "pending" | "paid" | "fulfilled" | "refunded" | "expired";
 
@@ -47,9 +48,12 @@ export async function createPendingOrder(input: {
   name: string;
   locale: Locale;
   items: OrderItem[];
-  birth: OrderBirth;
+  birth: OrderBirth | null;
   amountTotalCents: number;
   consentWording: string;
+  consentKind?: string;
+  /** Set for gift orders: the voucher is created together with the order. */
+  voucher?: { code: string; recipientName: string; recipientEmail: string; message: string | null; deliverOn: string };
 }): Promise<{ orderId: string; customerId: string }> {
   return transaction(async (db) => {
     const customer = await db.query<{ id: string }>(
@@ -62,13 +66,20 @@ export async function createPendingOrder(input: {
     const order = await db.query<{ id: string }>(
       `INSERT INTO orders (customer_id, locale, items, birth, amount_total_cents)
        VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      [customerId, input.locale, JSON.stringify(input.items), JSON.stringify(input.birth), input.amountTotalCents],
+      [customerId, input.locale, JSON.stringify(input.items), input.birth ? JSON.stringify(input.birth) : null, input.amountTotalCents],
     );
     const orderId = order.rows[0].id;
     await db.query(
       `INSERT INTO consents (order_id, kind, wording, locale) VALUES ($1, $2, $3, $4)`,
-      [orderId, CONSENT_IMMEDIATE_DELIVERY, input.consentWording, input.locale],
+      [orderId, input.consentKind ?? CONSENT_IMMEDIATE_DELIVERY, input.consentWording, input.locale],
     );
+    if (input.voucher) {
+      const v = input.voucher;
+      await db.query(
+        `INSERT INTO vouchers (order_id, code, recipient_name, recipient_email, message, deliver_on) VALUES ($1, $2, $3, $4, $5, $6)`,
+        [orderId, v.code, v.recipientName, v.recipientEmail, v.message, v.deliverOn],
+      );
+    }
     return { orderId, customerId };
   });
 }
@@ -126,8 +137,16 @@ export async function markOrderPaid(session: Stripe.Checkout.Session): Promise<s
  */
 export async function fulfilOrder(orderId: string): Promise<void> {
   const order = await getOrder(orderId);
-  if (!order || !order.birth) return;
+  if (!order) return;
   if (order.status !== "paid" && order.status !== "fulfilled") return;
+  // A gift is not generated at payment: the buyer gets the voucher, and the
+  // report is made when the recipient redeems it with their own birth details.
+  const voucher = await getVoucherByOrder(orderId);
+  if (voucher && !voucher.redeemed_at) {
+    await processPaidVoucher(order, voucher);
+    return;
+  }
+  if (!order.birth) return;
   const locale = toLocale(order.locale);
 
   for (const product of itemsReports(order.items)) {
@@ -246,6 +265,25 @@ export async function eraseCustomer(customerId: string): Promise<boolean> {
     );
     await db.query("DELETE FROM orders WHERE customer_id = $1 AND status IN ('pending','expired')", [customerId]);
     await db.query("UPDATE orders SET birth = NULL WHERE customer_id = $1", [customerId]);
+    // Gifts this person received: their birth details and reports live on the buyer's order.
+    await db.query(
+      "DELETE FROM reports WHERE order_id IN (SELECT order_id FROM vouchers WHERE recipient_customer_id = $1)",
+      [customerId],
+    );
+    await db.query(
+      "UPDATE orders SET birth = NULL WHERE id IN (SELECT order_id FROM vouchers WHERE recipient_customer_id = $1)",
+      [customerId],
+    );
+    await db.query(
+      "UPDATE vouchers SET recipient_name = NULL, recipient_email = NULL, message = NULL WHERE recipient_customer_id = $1",
+      [customerId],
+    );
+    // Gifts this person gave and that were already delivered: drop the recipient's contact details.
+    await db.query(
+      `UPDATE vouchers SET recipient_email = NULL, message = NULL
+        WHERE delivered_at IS NOT NULL AND order_id IN (SELECT id FROM orders WHERE customer_id = $1)`,
+      [customerId],
+    );
     await db.query("UPDATE customers SET email = NULL, name = NULL, erased_at = now() WHERE id = $1", [customerId]);
     await db.query(
       "INSERT INTO erasure_requests (customer_id, completed_at) VALUES ($1, now())",

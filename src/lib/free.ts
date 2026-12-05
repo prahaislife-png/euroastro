@@ -6,7 +6,7 @@ import { buildChart, risingSign, type Chart } from "./engine/chart";
 import { PLANETS, SIGNS, type SignId } from "./engine/core";
 import { COUPLE_THEMES, synastry } from "./engine/synastry";
 import {
-  THEMES, combineScores, lineMainTheme, linePaths, linesNear, scoreHits, subPoints, type LinePath, type Theme,
+  THEMES, combineScores, lineThemes, linePaths, linesNear, scoreHits, subPoints, type LinePath, type Theme,
 } from "./engine/lines";
 import { EUROPE_BOX, pathFromLonLat, project } from "./geo";
 import { CITIES } from "./cities";
@@ -14,7 +14,8 @@ import { chartWheelSvg, PLANET_COLOR, PLANET_GLYPH, SIGN_GLYPHS } from "./report
 import { mainTransits, transitTitle } from "./reports/year2027";
 import { fmtDay } from "./reports/html";
 import { getMessages, fmt } from "@/i18n";
-import type { FreeChart, FreeCity, FreeDuo, FreeLine, FreeMap, SignTile, Teaser2027, TeaserCouple } from "./free-types";
+import type { CityReading, FreeChart, FreeCity, FreeDuo, FreeLine, FreeMap, SignTile, Teaser2027, TeaserCouple } from "./free-types";
+import type { City } from "./cities";
 
 type Kind = "sunShort" | "moonShort" | "risingShort";
 function tile(sign: SignId, kind: Kind, locale: Locale): SignTile {
@@ -93,14 +94,14 @@ export function freeMap(birth: BirthInput, locale: Locale): FreeMap | null {
     seen.add(key);
     lines.push({
       key, planet: path.planet, planetName: c.points[path.planet].name, glyph: PLANET_GLYPH[path.planet], angle: path.angle,
-      angleName: c.angleNames[path.angle].short, color: PLANET_COLOR[path.planet], theme: lineMainTheme(path.planet, path.angle),
+      angleName: c.angleNames[path.angle].short, color: PLANET_COLOR[path.planet], themes: lineThemes(path.planet, path.angle),
       d: pathFromLonLat(path.points), label: labelPoint(path),
     });
   }
   const cities: FreeCity[] = CITIES.map((city) => {
     const [x, y] = project(city.lon, city.lat);
     return {
-      slug: city.slug, name: city.name, x, y,
+      slug: city.slug, name: city.name, x, y, rank: city.population > 1_400_000 ? 2 : city.capital || city.population > 500_000 ? 1 : 0,
       hits: linesNear(points, city.lat, city.lon).map((h) => [`${h.planet}-${h.angle}`, Math.round(h.distanceKm / 10) * 10] as [string, number]),
     };
   });
@@ -122,4 +123,18 @@ export function freeDuo(a: BirthInput, b: BirthInput, locale: Locale): FreeDuo |
       .map((s) => ({ slug: s.city.slug, name: s.city.name }));
   }
   return { a: ma, b: mb, best };
+}
+
+/** Free city reading: which lines run near a city, with the general meaning of each planet's lines. */
+export function cityReading(birth: BirthInput, city: City, locale: Locale): CityReading {
+  const c = getContent(locale);
+  const chart = buildChart(birth);
+  if (!chart.timeKnown) return { timeKnown: false, hits: [] };
+  return {
+    timeKnown: true,
+    hits: linesNear(subPoints(chart), city.lat, city.lon).map((h) => ({
+      key: `${h.planet}-${h.angle}`, planet: c.points[h.planet].name, glyph: PLANET_GLYPH[h.planet], color: PLANET_COLOR[h.planet],
+      angle: c.angleNames[h.angle].name, km: Math.round(h.distanceKm / 10) * 10, text: c.linePlanet[h.planet], frame: c.angleNames[h.angle].frame,
+    })),
+  };
 }

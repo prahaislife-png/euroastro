@@ -1,6 +1,7 @@
 import { badRequest, json, readJson } from "@/lib/http";
 import { parseBirth } from "@/lib/birth";
-import { freeChart, freeDuo, freeMap, teaser2027, teaserCouple } from "@/lib/free";
+import { cityReading, freeChart, freeDuo, freeMap, teaser2027, teaserCouple } from "@/lib/free";
+import { getCity } from "@/lib/cities";
 import { toLocale } from "@/i18n";
 
 /** Free previews: chart, 2027 teaser, couple teaser, map lines. Never returns report text. */
@@ -18,6 +19,10 @@ export async function POST(request: Request): Promise<Response> {
       return json(freeChart(a, locale));
     case "year2027":
       return json(teaser2027(a, locale));
+    case "city": {
+      const city = typeof body.city === "string" ? getCity(body.city) : undefined;
+      return city ? json(cityReading(a, city, locale)) : badRequest("invalid_city");
+    }
     case "map": {
       const map = freeMap(a, locale);
       return map ? json(map) : badRequest("time_required");

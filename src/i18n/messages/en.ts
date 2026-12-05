@@ -178,6 +178,7 @@ export const en = {
     filterAll: "All", linesTitle: "Lines", linesHelp: "Switch lines on and off.",
     cityPrompt: "Tap a city to see which lines run near it.",
     cityNone: "No lines within 700 km. Neutral ground for you.",
+    themeNone: "None of your lines for this theme cross Europe. Try another theme, or see all lines.",
     cityLines: "Lines within 700 km of {city}",
     km: "{km} km", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset view",
     legendSolid: "Solid: rising and overhead", legendDashed: "Dashed: setting and underfoot",

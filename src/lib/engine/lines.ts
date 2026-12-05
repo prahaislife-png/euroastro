@@ -123,6 +123,13 @@ export function lineMainTheme(planet: PlanetId, angle: LineAngle): Theme {
   );
 }
 
+/** Every theme a line clearly supports, strongest first (always at least one). */
+export function lineThemes(planet: PlanetId, angle: LineAngle): Theme[] {
+  const ranked = [...THEMES].sort((a, b) => lineThemeWeight(planet, angle, b) - lineThemeWeight(planet, angle, a));
+  const strong = ranked.filter((t) => lineThemeWeight(planet, angle, t) >= 0.4);
+  return strong.length ? strong : [ranked[0]];
+}
+
 export type ThemeScores = Record<Theme, number>;
 
 /** 0..100 per theme; 50 means no lines either way. */

@@ -87,7 +87,7 @@ img, svg { max-width: 100%; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .form { display: grid; gap: 16px; }
-.field label, .field .label { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; }
+.field > label, .field > .label { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; }
 .field .help { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }
 .input, select.input, textarea.input { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid #a9a4b8; border-radius: 10px; background: #fff; font: 1rem var(--sans); color: var(--ink); }
 textarea.input { min-height: 110px; resize: vertical; }
@@ -110,7 +110,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 @media (min-width: 900px) { .split { grid-template-columns: 1.05fr 0.95fr; gap: 48px; } }
 .tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0 0 16px; }
 .tile { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; }
-.tile span { display: block; font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.tile > span { display: block; font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .tile b { font-family: var(--serif); font-size: 1.25rem; font-weight: 560; }
 .tile p { margin: 4px 0 0; font-size: 0.92rem; color: #34325a; }
 .options { display: grid; gap: 8px; }
@@ -137,6 +137,24 @@ table.plain td { padding: 9px 6px; border-bottom: 1px solid var(--rule); }
   .landing-intro { grid-area: intro; } .landing-flow { grid-area: flow; } .landing-details { grid-area: details; }
 }
 
+/* Map */
+.map-ui { display: grid; gap: 14px; }
+@media (min-width: 900px) { .map-ui { grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr); gap: 24px; align-items: start; } }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.chip { min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1.5px solid #a9a4b8; background: #fff; font: 600 0.92rem var(--sans); color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip[aria-pressed="false"] { color: var(--muted); }
+.map-frame { position: relative; border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; background: #e9eef0; }
+.map-frame svg { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.map-city { cursor: pointer; }
+.map-zoom { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.map-zoom button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--rule); background: var(--card); font-size: 1.3rem; color: var(--ink); cursor: pointer; box-shadow: 0 2px 8px rgba(23, 22, 58, 0.12); }
+.hit-list { list-style: none; padding: 0; margin: 0; }
+.hit-list li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.hit-list .glyph { font-size: 1.3rem; text-align: center; }
+.line-toggles { margin-top: 14px; }
+.line-toggles summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+
 /* Footer */
 .site-footer { background: var(--ink); color: #dcd9ee; padding: 40px 0 28px; margin-top: 40px; font-size: 0.93rem; }
 .site-footer a { color: #fff; }
@@ -146,6 +164,11 @@ table.plain td { padding: 9px 6px; border-bottom: 1px solid var(--rule); }
 .site-footer ul { list-style: none; padding: 0; margin: 0; }
 .site-footer li { margin: 0 0 8px; }
 .site-footer .fine { border-top: 1px solid #3a3868; margin-top: 28px; padding-top: 18px; color: #b9b5d8; font-size: 0.84rem; }
+
+/* Gift card */
+.gift-card { background: var(--card); border: 2px solid var(--gold); border-radius: 18px; padding: 32px 26px; text-align: center; max-width: 520px; margin: 24px auto; }
+.gift-card blockquote { margin: 16px 0; font-family: var(--serif); font-size: 1.15rem; font-style: italic; }
+.gift-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.35rem; letter-spacing: 0.08em; font-weight: 700; margin: 0; }
 
 /* Order page */
 .report-shell { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 22px 18px; margin: 0 0 28px; }

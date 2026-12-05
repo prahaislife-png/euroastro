@@ -1,15 +1,18 @@
 import { getOrder, getReportPdf } from "@/lib/orders";
 import { isReportId } from "@/lib/products";
-import { isUuid, verifyToken } from "@/lib/tokens";
+import { orderAccess } from "@/lib/tokens";
+import { getVoucherByOrder } from "@/lib/gifts";
 import { getMessages, toLocale } from "@/i18n";
 
 /** PDF download. Needs the signed order token; refunded orders lose access. */
 export async function GET(request: Request, ctx: RouteContext<"/api/order/[id]/pdf/[product]">): Promise<Response> {
   const { id, product } = await ctx.params;
-  const token = new URL(request.url).searchParams.get("t");
-  if (!isUuid(id) || !isReportId(product) || !verifyToken("order", id, token)) {
-    return new Response("Not found", { status: 404 });
-  }
+  const q = new URL(request.url).searchParams;
+  const access = orderAccess(id, { t: q.get("t"), g: q.get("g") });
+  if (!access || !isReportId(product)) return new Response("Not found", { status: 404 });
+  // A gift's reports belong to the recipient, not the buyer.
+  const voucher = await getVoucherByOrder(id);
+  if ((voucher ? "recipient" : "buyer") !== access) return new Response("Not found", { status: 404 });
   const order = await getOrder(id);
   if (!order || order.status !== "fulfilled") return new Response("Not found", { status: 404 });
   const pdf = await getReportPdf(id, product);

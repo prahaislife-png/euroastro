@@ -1,6 +1,7 @@
 import { env } from "@/lib/env";
 import { json } from "@/lib/http";
 import { purgeUnpaid, retryUnfulfilled } from "@/lib/orders";
+import { deliverDueVouchers } from "@/lib/gifts";
 
 export const maxDuration = 60;
 
@@ -11,5 +12,6 @@ export async function GET(request: Request): Promise<Response> {
   }
   const purged = await purgeUnpaid();
   const retried = await retryUnfulfilled();
-  return json({ purged, retried: retried.length });
+  const vouchers = await deliverDueVouchers();
+  return json({ purged, retried: retried.length, vouchers });
 }
