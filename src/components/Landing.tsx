@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Title } from "./Title";
 import { getMessages, localePath, type Locale } from "@/i18n";
 import { flowText, price } from "@/lib/page";
 import type { ProductId } from "@/lib/products";
@@ -20,17 +21,18 @@ export function Landing({
   const m = getMessages(locale);
   return (
     <section className="hero">
+      <div className="glow sun" aria-hidden="true" />
       <div className="wrap landing">
         <div className="landing-intro">
           <p className="kicker">{m.products[kind].name}</p>
-          <h1>{title}</h1>
+          <h1><Title text={title} /></h1>
           <p className="lead">{lead}</p>
         </div>
         <div className="landing-flow">
           <ReportFlow kind={kind} locale={locale} text={flowText(locale)} returnPath={returnPath} />
         </div>
         <div className="landing-details">
-          <h2 style={{ fontSize: "1.35rem" }}>{offerTitle}</h2>
+          <p className="kicker" style={{ marginTop: 12 }}>{offerTitle}</p>
           <ul className="checks">
             {includes.map((i) => <li key={i}>{i}</li>)}
           </ul>

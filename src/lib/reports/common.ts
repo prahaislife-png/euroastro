@@ -15,17 +15,20 @@ export function threeSigns(chart: Chart, locale: Locale): string {
   const c = getContent(locale), m = getMessages(locale);
   const rising = risingSign(chart);
   const tile = (label: string, value: string) => `<div><span>${esc(label)}</span><b>${value}</b></div>`;
-  return `<div class="ea-three">${tile(m.report.sun, `${signGlyph(chart.planets.sun.sign)} ${esc(c.signs[chart.planets.sun.sign].name)}`)}${tile(
+  return `<div class="ea-three">${tile(m.report.sun, `${esc(c.signs[chart.planets.sun.sign].name)} ${signGlyph(chart.planets.sun.sign)}`)}${tile(
     m.report.moon,
-    chart.moonSignUncertain ? esc(m.report.needsTime) : `${signGlyph(chart.planets.moon.sign)} ${esc(c.signs[chart.planets.moon.sign].name)}`,
-  )}${tile(m.report.rising, rising ? `${signGlyph(rising)} ${esc(c.signs[rising].name)}` : esc(m.report.needsTime))}</div>`;
+    chart.moonSignUncertain ? esc(m.report.needsTime) : `${esc(c.signs[chart.planets.moon.sign].name)} ${signGlyph(chart.planets.moon.sign)}`,
+  )}${tile(m.report.rising, rising ? `${esc(c.signs[rising].name)} ${signGlyph(rising)}` : esc(m.report.needsTime))}</div>`;
 }
 
-export function reportHead(opts: { kicker: string; title: string; subtitle: string; lines: string[]; extra?: string }, locale: Locale): string {
+export function reportHead(
+  opts: { kicker: string; title: string; subtitle: string; lines: string[]; extra?: string; figure?: string },
+  locale: Locale,
+): string {
   const m = getMessages(locale);
   return `<header class="ea-head"><p class="ea-brand">${esc(m.brand)}</p><p class="ea-kicker">${esc(opts.kicker)}</p><h1>${esc(opts.title)}</h1><p class="ea-sub ea-lead">${esc(opts.subtitle)}</p>${opts.lines
     .map((l) => `<p class="ea-sub">${esc(l)}</p>`)
-    .join("")}${opts.extra ?? ""}</header>`;
+    .join("")}${opts.figure ?? ""}${opts.extra ?? ""}</header>`;
 }
 
 export function birthLine(birth: BirthInput, locale: Locale): string {

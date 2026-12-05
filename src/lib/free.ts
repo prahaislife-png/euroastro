@@ -10,7 +10,7 @@ import {
 } from "./engine/lines";
 import { EUROPE_BOX, pathFromLonLat, project } from "./geo";
 import { CITIES } from "./cities";
-import { chartWheelSvg, PLANET_COLOR, PLANET_GLYPH, SIGN_GLYPHS } from "./reports/svg";
+import { chartWheelSvg, planetColor, PLANET_GLYPH, SIGN_GLYPHS } from "./reports/svg";
 import { mainTransits, transitTitle } from "./reports/year2027";
 import { fmtDay } from "./reports/html";
 import { getMessages, fmt } from "@/i18n";
@@ -34,7 +34,7 @@ export function freeChart(birth: BirthInput, locale: Locale): FreeChart {
     sun: tile(chart.planets.sun.sign, "sunShort", locale),
     moon: moonTile(chart, locale),
     rising: rising ? tile(rising, "risingShort", locale) : null,
-    wheel: chartWheelSvg(chart, fmt(m.report.wheelOf, { name: birth.name })),
+    wheel: chartWheelSvg(chart, fmt(m.report.wheelOf, { name: birth.name }), "dark"),
     planets: PLANETS.map((id) => {
       const p = chart.planets[id];
       return {
@@ -55,7 +55,10 @@ export function teaser2027(birth: BirthInput, locale: Locale): Teaser2027 {
     sun: tile(chart.planets.sun.sign, "sunShort", locale),
     moon: moonTile(chart, locale),
     headline: top
-      ? { title: transitTitle(top, locale).replace(/&#39;/g, "'").replace(/&amp;/g, "&"), dates: top.exact.map((d) => fmtDay(d, locale)) }
+      ? {
+          title: transitTitle(top, locale).replace(/&#39;/g, "'").replace(/&amp;/g, "&"), dates: top.exact.map((d) => fmtDay(d, locale)),
+          transit: top.transit, natal: top.natal, aspect: getContent(locale).aspectNames[top.aspect].name,
+        }
       : null,
   };
 }
@@ -94,7 +97,7 @@ export function freeMap(birth: BirthInput, locale: Locale): FreeMap | null {
     seen.add(key);
     lines.push({
       key, planet: path.planet, planetName: c.points[path.planet].name, glyph: PLANET_GLYPH[path.planet], angle: path.angle,
-      angleName: c.angleNames[path.angle].short, color: PLANET_COLOR[path.planet], themes: lineThemes(path.planet, path.angle),
+      angleName: c.angleNames[path.angle].short, color: planetColor(path.planet, "dark"), themes: lineThemes(path.planet, path.angle),
       d: pathFromLonLat(path.points), label: labelPoint(path),
     });
   }
@@ -133,7 +136,7 @@ export function cityReading(birth: BirthInput, city: City, locale: Locale): City
   return {
     timeKnown: true,
     hits: linesNear(subPoints(chart), city.lat, city.lon).map((h) => ({
-      key: `${h.planet}-${h.angle}`, planet: c.points[h.planet].name, glyph: PLANET_GLYPH[h.planet], color: PLANET_COLOR[h.planet],
+      key: `${h.planet}-${h.angle}`, id: h.planet, planet: c.points[h.planet].name, glyph: PLANET_GLYPH[h.planet], color: planetColor(h.planet, "dark"),
       angle: c.angleNames[h.angle].name, km: Math.round(h.distanceKm / 10) * 10, text: c.linePlanet[h.planet], frame: c.angleNames[h.angle].frame,
     })),
   };

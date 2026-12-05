@@ -37,7 +37,7 @@ export function buildCouple(a: BirthInput, b: BirthInput, locale: Locale): Rende
 
   parts.push(section("", h2(t.signsTitle) + p(signLine(first.a, ca)) + p(signLine(first.b, cb))
     + p(esc(c.elementPairs[[syn.elements.a, syn.elements.b].sort().join("-")]))
-    + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:1em">${wheelFigure(ca, a.name, locale)}${wheelFigure(cb, b.name, locale)}</div>`));
+    + `<div class="ea-pair">${wheelFigure(ca, a.name, locale)}${wheelFigure(cb, b.name, locale)}</div>`));
 
   // Theme scores
   const scores = COUPLE_THEMES.map((theme) => {

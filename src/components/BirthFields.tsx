@@ -89,7 +89,7 @@ const TIME_ZONES = [
 ];
 
 export function BirthFields({
-  value, onChange, errors, f, monthNames, showName, timeRequired, legend,
+  value, onChange, errors, f, monthNames, showName, timeRequired, legend, unlock,
 }: {
   value: BirthDraft;
   onChange: (next: BirthDraft) => void;
@@ -99,6 +99,7 @@ export function BirthFields({
   showName: boolean;
   timeRequired?: boolean;
   legend?: string;
+  unlock?: Messages["unlock"];
 }) {
   const id = useId();
   const set = (patch: Partial<BirthDraft>) => onChange({ ...value, ...patch });
@@ -133,7 +134,7 @@ export function BirthFields({
 
   return (
     <fieldset style={{ border: 0, padding: 0, margin: 0 }} className="form">
-      {legend ? <legend style={{ fontFamily: "var(--serif)", fontSize: "1.2rem", fontWeight: 560, padding: 0, marginBottom: 12 }}>{legend}</legend> : null}
+      {legend ? <legend style={{ fontFamily: "var(--serif)", fontSize: "1.5rem", fontWeight: 460, padding: 0, marginBottom: 14 }}>{legend}</legend> : null}
       {showName ? (
         <div className="field">
           <label htmlFor={`${id}-name`}>{f.name}</label>
@@ -155,7 +156,7 @@ export function BirthFields({
           <input className="input" inputMode="numeric" placeholder="YYYY" aria-label="Year" maxLength={4} value={value.year}
             onChange={(e) => set({ year: e.target.value.replace(/\D/g, "") })} autoComplete="bday-year" aria-invalid={!!errors.date} />
         </div>
-        {errors.date ? <p className="error">{errors.date}</p> : null}
+        {errors.date ? <p className="error">{errors.date}</p> : unlock ? <p className="unlock"><span className="orb sun" aria-hidden="true" />{unlock.date}</p> : null}
       </div>
 
       {value.manual ? (
@@ -204,7 +205,7 @@ export function BirthFields({
             ) : null}
           </div>
           {searched && !suggestions.length && value.lat === null && value.place.trim().length >= 2 ? <p className="help">{f.placeNone}</p> : null}
-          {errors.place ? <p className="error">{errors.place}</p> : null}
+          {errors.place ? <p className="error">{errors.place}</p> : unlock ? <p className="unlock"><span className="orb moon" aria-hidden="true" />{unlock.place}</p> : null}
           <p className="help"><button type="button" className="linkbtn" onClick={() => set({ manual: true, lat: null, lon: null, tz: "" })}>{f.manual}</button></p>
         </div>
       )}
@@ -213,9 +214,9 @@ export function BirthFields({
         <label htmlFor={`${id}-time`}>{timeRequired ? f.time : f.timeOptional}</label>
         <input id={`${id}-time`} className="input" type="time" value={value.timeUnknown ? "" : value.time} disabled={value.timeUnknown}
           onChange={(e) => set({ time: e.target.value })} aria-invalid={!!errors.time} />
-        {errors.time ? <p className="error">{errors.time}</p> : <p className="help">{f.timeHelp}</p>}
+        {errors.time ? <p className="error">{errors.time}</p> : unlock ? <p className="unlock"><span className="orb asc" aria-hidden="true" />{unlock.time}</p> : <p className="help">{f.timeHelp}</p>}
         {!timeRequired ? (
-          <label className="check" style={{ marginTop: 10 }}>
+          <label className="check">
             <input type="checkbox" checked={value.timeUnknown} onChange={(e) => set({ timeUnknown: e.target.checked })} />
             <span>{f.timeUnknown}</span>
           </label>

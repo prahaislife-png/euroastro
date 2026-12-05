@@ -51,7 +51,7 @@ export function CityPersonal({ slug, locale, text }: { slug: string; locale: str
             {reading.hits.map((h) => (
               <div key={h.key} style={{ borderTop: "1px solid var(--rule)", padding: "12px 0" }}>
                 <h3 style={{ marginBottom: 4 }}>
-                  <span className="glyph" style={{ color: h.color }} aria-hidden="true">{h.glyph}</span> {h.planet}: {h.angle.toLowerCase()}
+                  <span className={`orb ${h.id}`} style={{ fontSize: 18, marginRight: 8 }} aria-hidden="true" />{h.planet}: {h.angle.toLowerCase()}
                   <span className="muted small" style={{ fontFamily: "var(--sans)", fontWeight: 400 }}> {"·"} {text.km.replace("{km}", String(h.km))}</span>
                 </h3>
                 <p style={{ margin: 0 }}>{h.text} {h.frame}</p>

@@ -23,7 +23,7 @@ export function flowText(locale: Locale): FlowText {
   return {
     checkout: m.checkout, form: m.form, products: m.products, consent: m.consent.immediateDelivery,
     monthNames: getContent(locale).year.monthNames, landing2027: m.landing2027, landingCouple: m.landingCouple,
-    chart: m.chart, cancelled: m.checkout.cancelled,
+    chart: m.chart, cancelled: m.checkout.cancelled, unlock: m.unlock,
   };
 }
 

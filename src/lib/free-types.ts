@@ -28,7 +28,7 @@ export type Teaser2027 = {
   timeKnown: boolean;
   sun: SignTile;
   moon: SignTile | null;
-  headline: { title: string; dates: string[] } | null;
+  headline: { title: string; dates: string[]; transit: PlanetId; natal: PlanetId | "asc" | "mc"; aspect: string } | null;
 };
 
 export type TeaserCouple = {
@@ -65,7 +65,7 @@ export type FreeCity = {
 
 export type CityReading = {
   timeKnown: boolean;
-  hits: { key: string; planet: string; glyph: string; color: string; angle: string; km: number; text: string; frame: string }[];
+  hits: { key: string; id: PlanetId; planet: string; glyph: string; color: string; angle: string; km: number; text: string; frame: string }[];
 };
 
 export type FreeMap = { lines: FreeLine[]; cities: FreeCity[] };

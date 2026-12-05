@@ -12,7 +12,7 @@ type Layer = { name: string; data: FreeMap; faint?: boolean };
 type View = { x: number; y: number; w: number };
 
 const THEMES: Theme[] = ["love", "career", "rest", "growth"];
-const THEME_COLOR: Record<Theme, string> = { love: "#bf4f6b", career: "#b08535", rest: "#3a7d76", growth: "#5b56a8" };
+const THEME_COLOR: Record<Theme, string> = { love: "#ef7f9d", career: "#e8bb6a", rest: "#6ccdc0", growth: "#9d94ff" };
 const FULL: View = { x: 0, y: 0, w: MAP_WIDTH };
 const RATIO = MAP_HEIGHT / MAP_WIDTH;
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
@@ -143,33 +143,33 @@ export function EuropeMap({ layers, text }: { layers: Layer[]; text: MapText }) 
         <button type="button" className="chip" aria-pressed={theme === "all"} onClick={() => setTheme("all")}>{t.filterAll}</button>
         {THEMES.map((th) => (
           <button key={th} type="button" className="chip" aria-pressed={theme === th} onClick={() => setTheme(th)}
-            style={theme === th ? { background: THEME_COLOR[th], borderColor: THEME_COLOR[th], color: "#fff" } : undefined}>{text.themes[th]}</button>
+            style={theme === th ? { background: THEME_COLOR[th], borderColor: THEME_COLOR[th], color: "#0b0a22" } : undefined}>{text.themes[th]}</button>
         ))}
       </div>
       <div className="map-frame">
-        <svg ref={svgRef} viewBox={`${view.x} ${view.y} ${view.w} ${view.w * RATIO}`} role="img" aria-label={t.title}
+        <svg ref={svgRef} viewBox={`${view.x} ${view.y} ${view.w} ${view.w * RATIO}`} role="img" aria-label={t.title.replace(/\*/g, "")}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
           onWheel={(e) => zoomAt(e.deltaY > 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY)}>
-          <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill="#e9eef0" />
-          {land ? <path d={land} fill="#fffdf8" stroke="#b9b29f" strokeWidth="0.7" vectorEffect="non-scaling-stroke" strokeLinejoin="round" /> : null}
+          <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill="#060516" />
+          {land ? <path d={land} fill="#1f1c52" stroke="rgba(255,255,255,0.3)" strokeWidth="0.7" vectorEffect="non-scaling-stroke" strokeLinejoin="round" /> : null}
           {layers.map((layer, li) => layer.data.lines.filter(visible).map((line) => (
             <g key={`${li}-${line.key}`} opacity={layer.faint ? 0.55 : 1}>
               <path d={line.d} fill="none" stroke={line.color} strokeWidth={layer.faint ? 2 : 2.6} vectorEffect="non-scaling-stroke"
                 strokeDasharray={line.angle === "dsc" || line.angle === "ic" ? "7 5" : undefined} strokeLinecap="round" />
               <g transform={`translate(${line.label[0]} ${line.label[1] - (layer.faint ? 26 * scale : 0)}) scale(${scale})`} pointerEvents="none">
-                <circle r="11" fill="#fffdf8" stroke={line.color} strokeWidth="1.3" />
+                <circle r="11" fill="#0b0a22" stroke={line.color} strokeWidth="1.3" />
                 <text className="glyph" fontSize="15" fill={line.color} textAnchor="middle" dominantBaseline="central">{line.glyph}</text>
               </g>
             </g>
           )))}
-          {cities.map((c) => {
+          {[...cities].sort((a, b) => Number(a.slug === selected) - Number(b.slug === selected)).map((c) => {
             const on = active.has(c.slug), sel = c.slug === selected;
             return (
               <g key={c.slug} transform={`translate(${c.x} ${c.y}) scale(${scale})`} className="map-city">
-                <circle r={sel ? 6.5 : on ? 3.6 : 2.4} fill={sel ? "#b08535" : on ? "#17163a" : "#a9a5bb"} stroke="#fffdf8" strokeWidth={sel ? 2.5 : 1} />
+                <circle r={sel ? 6.5 : on ? 3.4 : 2} fill={sel ? "#e8bb6a" : on ? "#f5f0e6" : "#5d5a85"} stroke="#060516" strokeWidth={sel ? 2.5 : 0.8} />
                 {sel || zoom <= 0.3 || (c.rank >= 1 && zoom <= 0.6) || (c.rank === 2 && widthPx >= 640) ? (
-                  <text x="9" y="0" fontSize={sel ? 14 : 11.5} fontWeight={sel ? 700 : 500} fill="#17163a" dominantBaseline="central"
-                    paintOrder="stroke" stroke="#fffdf8" strokeWidth="3.5">{c.name}</text>
+                  <text x="9" y="0" fontSize={sel ? 14 : 11.5} fontWeight={sel ? 700 : 500} fill="#f5f0e6" dominantBaseline="central"
+                    paintOrder="stroke" stroke="#060516" strokeWidth="3.5">{c.name}</text>
                 ) : null}
               </g>
             );
@@ -199,7 +199,7 @@ export function EuropeMap({ layers, text }: { layers: Layer[]; text: MapText }) 
                     <ul className="hit-list">
                       {hits.map((h) => (
                         <li key={h.line.key}>
-                          <span className="glyph" style={{ color: h.line.color }} aria-hidden="true">{h.line.glyph}</span>
+                          <span className={`orb ${h.line.planet}`} aria-hidden="true" />
                           <span><b>{h.line.planetName}</b> {h.line.angleName.toLowerCase()}</span>
                           <span className="muted">{fill(t.km, { km: String(h.km) })}</span>
                         </li>
@@ -220,7 +220,7 @@ export function EuropeMap({ layers, text }: { layers: Layer[]; text: MapText }) 
           {planets.map((p) => (
             <button key={p.planet} type="button" className="chip" aria-pressed={!hidden.has(p.planet)}
               onClick={() => setHidden((h) => { const n = new Set(h); if (n.has(p.planet)) n.delete(p.planet); else n.add(p.planet); return n; })}>
-              <span className="glyph" aria-hidden="true">{p.glyph}</span> {p.planetName}
+              <span className={`orb ${p.planet}`} style={{ fontSize: 14 }} aria-hidden="true" /> {p.planetName}
             </button>
           ))}
         </div>

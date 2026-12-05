@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Title } from "@/components/Title";
 import { MapFlow } from "@/components/MapFlow";
 import Link from "next/link";
 import { getMessages, localePath, toLocale } from "@/i18n";
@@ -14,9 +15,10 @@ export default async function Page({ params }: PageProps<"/[lang]/map">) {
   const t = getMessages(locale).map;
   return (
     <section className="hero">
+      <div className="glow sun" aria-hidden="true" />
       <div className="wrap">
         <p className="kicker">{getMessages(locale).nav.map}</p>
-        <h1>{t.title}</h1>
+        <h1><Title text={t.title} /></h1>
         <p className="lead">{t.lead}</p>
         <p><Link href={localePath(locale, "/sample/map")} prefetch={false}>{getMessages(locale).sample.link}</Link></p>
         <div style={{ marginTop: 24 }}>

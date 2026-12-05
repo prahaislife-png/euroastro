@@ -38,6 +38,12 @@ export const en = {
     retrograde: "retrograde",
   },
   share: { kicker: "My three signs" },
+  livesky: { title: "The sky right now" },
+  unlock: {
+    date: "Unlocks your Sun sign and the year's transits.",
+    place: "Places the Moon and sets your local sky.",
+    time: "Unlocks your rising sign, houses and map lines.",
+  },
   sample: {
     kicker: "Sample report",
     title: "Sample: {report}",
@@ -84,16 +90,24 @@ export const en = {
     loading: "Calculating…",
   },
   home: {
-    title: "Western astrology, made for Europe.",
+    title: "Western astrology, made for *Europe.*",
     lead: "See your birth chart for free. Then find out what 2027 holds for you, and where in Europe your chart comes alive.",
     ctaChart: "See my free chart", cta2027: "Preview my 2027",
-    productsTitle: "Four reports, written for you",
+    kicker: "Western astrology",
+    productsKicker: "The reports",
+    howKicker: "How it works",
+    faqKicker: "Questions",
+    accuracyLabel: "Accuracy",
+    privacyLabel: "Advertising trackers",
+    privacy: "We store only what an order needs, use no advertising trackers, and every email carries a link to delete your data.",
+    mapCaption: "A sample: the planetary lines of someone born in Vienna on 14 March 1991. Yours fall somewhere else.",
+    productsTitle: "Four reports, *written for you*",
     productsLead: "Each report is calculated from your exact birth data and delivered by email within minutes, to read on screen or as a PDF.",
     from: "{price}", inclVat: "incl. VAT",
     bundleTitle: "All three personal reports",
     bundleText: "Europe Map, Your 2027 and Portrait together.",
     bundleSave: "{price} instead of {full}",
-    howTitle: "How it works",
+    howTitle: "Three steps, *two minutes*",
     how: [
       { title: "Enter your birth details", text: "Date and place are enough. A birth time adds your rising sign, houses and map lines." },
       { title: "See your chart for free", text: "Your Sun, Moon and rising sign, the chart wheel and a preview of what the reports contain." },
@@ -101,10 +115,10 @@ export const en = {
     ],
     accuracyTitle: "Calculated properly",
     accuracy: "Positions are computed with an astronomical engine and checked against Swiss Ephemeris, the reference used by professional astrologers. Planets, Ascendant, Midheaven and house cusps agree to within 0.01 degrees.",
-    mapTitle: "Your Europe, on a map",
+    mapTitle: "Your Europe, *on a map*",
     mapText: "Astrocartography draws your planets as lines across the map. See which of 194 European cities sit on your lines for love, career, rest and growth.",
     mapCta: "Open the map",
-    faqTitle: "Questions",
+    faqTitle: "Before you *ask*",
     faq: [
       { q: "What if I don't know my birth time?", a: "You can still get Your 2027, the Portrait and the Couple report: they leave out the rising sign and houses. The Europe Map needs a birth time, because the lines move with every few minutes." },
       { q: "How do I receive my report?", a: "By email, usually within two minutes of payment. The email holds a private link to your order page, where you can read each report and download it as a PDF." },
@@ -114,7 +128,7 @@ export const en = {
     ],
   },
   chart: {
-    title: "Your free birth chart",
+    title: "Your birth chart, *free*",
     lead: "Enter your birth details to see your Sun, Moon and rising sign and your chart wheel.",
     resultTitle: "The chart of {name}",
     sunIn: "Sun in {sign}", moonIn: "Moon in {sign}", rising: "{sign} rising",
@@ -131,7 +145,7 @@ export const en = {
   landing2027: {
     metaTitle: "Your 2027: your personal year ahead",
     metaDescription: "The major turning points of your 2027, month by month, calculated from your exact birth chart. Free preview, full report for €14.",
-    title: "What does 2027 hold for you?",
+    title: "What does 2027 hold *for you?*",
     lead: "Your personal year ahead: the turning points, the dates and what to do with them. Calculated from your exact birth chart.",
     previewTitle: "Your free preview",
     sun: "Your Sun sign", moon: "Your Moon sign",
@@ -153,7 +167,7 @@ export const en = {
   landingCouple: {
     metaTitle: "Couple report: two birth charts compared",
     metaDescription: "How do your charts fit? Spark, closeness, conversation, staying power and your growing edge. Full report for €19.",
-    title: "How do your two charts fit?",
+    title: "How do your two charts *fit?*",
     lead: "Enter both birth details. You see your signs side by side for free; the full report compares the two charts point by point.",
     previewTitle: "Your free preview",
     pair: "{a} and {b}",
@@ -170,7 +184,7 @@ export const en = {
   landingPortrait: {
     metaTitle: "Portrait: your birth chart in plain language",
     metaDescription: "A full reading of your birth chart: Sun, Moon, rising sign, every planet, your houses and your main patterns. €9.",
-    title: "Your birth chart, read in plain language",
+    title: "Your birth chart, read in *plain language*",
     lead: "The Portrait reads your whole chart: who you are, what you need and how you meet the world.",
     includes: [
       "Sun, Moon and rising sign in depth",
@@ -184,7 +198,7 @@ export const en = {
   map: {
     metaTitle: "Europe Map: where your chart comes alive",
     metaDescription: "Astrocartography for Europe: see your planetary lines over 194 cities and find your places for love, career, rest and growth.",
-    title: "Where in Europe does your chart come alive?",
+    title: "Where in Europe does your chart *come alive?*",
     lead: "Your planets draw lines across the map. Enter your birth details with your birth time to see yours.",
     needsTime: "The map needs your birth time: the lines move about one degree for every four minutes.",
     filterAll: "All", linesTitle: "Lines", linesHelp: "Switch lines on and off.",
@@ -209,7 +223,7 @@ export const en = {
   duo: {
     metaTitle: "Map for two: the best European cities for both of you",
     metaDescription: "Put two birth charts on one map of Europe and see which cities suit you both.",
-    title: "One map, two charts",
+    title: "One map, *two charts*",
     lead: "Enter both birth details, with birth times, to see both sets of lines and the cities that suit you both.",
     bestTitle: "Best cities for both of you",
     bestHelp: "A city scores well only when it suits each of you.",
@@ -300,7 +314,7 @@ export const en = {
   gift: {
     metaTitle: "Give a report as a gift",
     metaDescription: "Give a personal astrology report as a gift. Choose the day it arrives; the recipient enters their own birth details.",
-    title: "Give a report",
+    title: "Give a report *as a gift*",
     lead: "Choose a report and the day it should arrive. The recipient gets an email with a voucher and enters their own birth details. You get a card to print straight away.",
     choose: "Which report?",
     recipientName: "Recipient's first name", recipientEmail: "Recipient's email",

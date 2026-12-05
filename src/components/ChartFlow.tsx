@@ -12,6 +12,7 @@ export type ChartText = {
   chart: Messages["chart"];
   products: Messages["products"];
   monthNames: string[];
+  unlock: Messages["unlock"];
   prices: { portrait: string; year2027: string; map: string };
   paths: { portrait: string; year2027: string; map: string };
 };
@@ -58,7 +59,7 @@ export function ChartFlow({ locale, text }: { locale: string; text: ChartText })
   if (!chart || !birth) {
     return (
       <form className="panel form" onSubmit={submit} noValidate>
-        <BirthFields value={draft} onChange={setDraft} errors={errors} f={f} monthNames={text.monthNames} showName />
+        <BirthFields value={draft} onChange={setDraft} errors={errors} f={f} monthNames={text.monthNames} showName unlock={text.unlock} />
         {serverError ? <p className="error" role="alert">{serverError}</p> : null}
         <button className="btn block" type="submit" disabled={busy}>{busy ? f.loading : f.submitChart}</button>
       </form>
@@ -73,9 +74,9 @@ export function ChartFlow({ locale, text }: { locale: string; text: ChartText })
       <div className="panel">
         <h2>{fill(t.resultTitle, { name: birth.name })}</h2>
         <SignTiles items={[
-          { label: fill(t.sunIn, { sign: chart.sun.name }), tile: chart.sun },
-          { label: chart.moon ? fill(t.moonIn, { sign: chart.moon.name }) : t.moonUncertain, tile: chart.moon, fallback: t.moonUncertainText },
-          { label: chart.rising ? fill(t.rising, { sign: chart.rising.name }) : t.risingUnknown, tile: chart.rising, fallback: t.risingUnknownText },
+          { label: fill(t.sunIn, { sign: chart.sun.name }), tile: chart.sun, orb: "sun" },
+          { label: chart.moon ? fill(t.moonIn, { sign: chart.moon.name }) : t.moonUncertain, tile: chart.moon, fallback: t.moonUncertainText, orb: "moon" },
+          { label: chart.rising ? fill(t.rising, { sign: chart.rising.name }) : t.risingUnknown, tile: chart.rising, fallback: t.risingUnknownText, orb: "asc" },
         ]} />
         <div className="wheel" dangerouslySetInnerHTML={{ __html: chart.wheel }} />
         <h3 style={{ marginTop: 24 }}>{t.tableTitle}</h3>
@@ -84,7 +85,7 @@ export function ChartFlow({ locale, text }: { locale: string; text: ChartText })
           <tbody>
             {chart.planets.map((p) => (
               <tr key={p.id}>
-                <td><span className="glyph" aria-hidden="true">{p.glyph}</span> {p.name}</td>
+                <td><span className={`orb ${p.id}`} style={{ fontSize: 16, marginRight: 10 }} aria-hidden="true" />{p.name}</td>
                 <td><span className="glyph" aria-hidden="true">{p.signGlyph}</span> {p.sign} {p.degree}</td>
                 <td>{p.house ?? "–"}</td>
               </tr>

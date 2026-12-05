@@ -17,10 +17,10 @@ export function buildPortrait(birth: BirthInput, locale: Locale): RenderedReport
 
   parts.push(reportHead({
     kicker: m.report.kickerPortrait, title: m.products.portrait.name, subtitle: fill(t.subtitle, { name: birth.name }),
-    lines: [birthLine(birth, locale)], extra: threeSigns(chart, locale),
+    lines: [birthLine(birth, locale)], figure: wheelFigure(chart, birth.name, locale), extra: threeSigns(chart, locale),
   }, locale));
 
-  parts.push(section("", p(esc(t.intro), "ea-lead") + (chart.timeKnown ? "" : note(t.noTime)) + wheelFigure(chart, birth.name, locale)));
+  parts.push(section("", p(esc(t.intro), "ea-lead") + (chart.timeKnown ? "" : note(t.noTime))));
 
   // Sun, Moon, rising
   const three: string[] = [h2(t.bigThreeTitle)];

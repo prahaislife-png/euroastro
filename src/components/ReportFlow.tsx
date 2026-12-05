@@ -12,6 +12,7 @@ export type FlowText = CheckoutText & {
   landingCouple: Messages["landingCouple"];
   chart: Messages["chart"];
   cancelled: string;
+  unlock: Messages["unlock"];
 };
 
 type Kind = "year2027" | "portrait" | "couple";
@@ -22,7 +23,7 @@ type Preview =
 
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
 
-export function SignTiles({ items }: { items: { label: string; tile: SignTile | null; fallback?: string }[] }) {
+export function SignTiles({ items }: { items: { label: string; tile: SignTile | null; fallback?: string; orb?: string }[] }) {
   return (
     <div className="tiles">
       {items.map((it) => (
@@ -30,7 +31,7 @@ export function SignTiles({ items }: { items: { label: string; tile: SignTile | 
           <span>{it.label}</span>
           {it.tile ? (
             <>
-              <b><span className="glyph" aria-hidden="true">{it.tile.glyph}</span> {it.tile.name}</b>
+              <b>{it.orb ? <span className={`orb ${it.orb}`} aria-hidden="true" /> : null}{it.tile.name} <span className="glyph" aria-hidden="true">{it.tile.glyph}</span></b>
               <p>{it.tile.text}</p>
             </>
           ) : (
@@ -99,13 +100,18 @@ export function ReportFlow({ kind, locale, text, returnPath }: { kind: Kind; loc
           {preview.kind === "year2027" ? (
             <>
               <SignTiles items={[
-                { label: text.landing2027.sun, tile: preview.data.sun },
-                { label: text.landing2027.moon, tile: preview.data.moon, fallback: text.chart.moonUncertainText },
+                { label: text.landing2027.sun, tile: preview.data.sun, orb: "sun" },
+                { label: text.landing2027.moon, tile: preview.data.moon, fallback: text.chart.moonUncertainText, orb: "moon" },
               ]} />
-              <div className="tile" style={{ borderColor: "var(--gold)" }}>
+              <div className="tile headline">
                 <span>{text.landing2027.headline}</span>
                 {preview.data.headline ? (
                   <>
+                    <div className="transit-diagram" aria-hidden="true">
+                      <span className={`orb ${preview.data.headline.transit}`} />
+                      <span className="line"><span>{preview.data.headline.aspect}</span></span>
+                      <span className={`orb ${preview.data.headline.natal}`} />
+                    </div>
                     <b>{preview.data.headline.title}</b>
                     {preview.data.headline.dates.length ? (
                       <p>{fill(text.landing2027.headlineDates, { dates: preview.data.headline.dates.join(", ") })}</p>
@@ -121,9 +127,9 @@ export function ReportFlow({ kind, locale, text, returnPath }: { kind: Kind; loc
           {preview.kind === "portrait" ? (
             <>
               <SignTiles items={[
-                { label: fill(text.chart.sunIn, { sign: "" }).trim().replace(/ in$/, ""), tile: preview.data.sun },
-                { label: text.chart.moonUncertain, tile: preview.data.moon, fallback: text.chart.moonUncertainText },
-                { label: text.chart.risingUnknown, tile: preview.data.rising, fallback: text.chart.risingUnknownText },
+                { label: fill(text.chart.sunIn, { sign: "" }).trim().replace(/ in$/, ""), tile: preview.data.sun, orb: "sun" },
+                { label: text.chart.moonUncertain, tile: preview.data.moon, fallback: text.chart.moonUncertainText, orb: "moon" },
+                { label: text.chart.risingUnknown, tile: preview.data.rising, fallback: text.chart.risingUnknownText, orb: "asc" },
               ]} />
               <div className="wheel" dangerouslySetInnerHTML={{ __html: preview.data.wheel }} />
             </>
@@ -132,10 +138,10 @@ export function ReportFlow({ kind, locale, text, returnPath }: { kind: Kind; loc
             <>
               <h3>{fill(text.landingCouple.pair, { a: birth.name, b: partnerBirth.name })}</h3>
               <SignTiles items={[
-                { label: `${birth.name}: ${text.landing2027.sun.replace(/^Your /, "")}`, tile: preview.data.a.sun },
-                { label: `${partnerBirth.name}: ${text.landing2027.sun.replace(/^Your /, "")}`, tile: preview.data.b.sun },
+                { label: `${birth.name}: ${text.landing2027.sun.replace(/^Your /, "")}`, tile: preview.data.a.sun, orb: "sun" },
+                { label: `${partnerBirth.name}: ${text.landing2027.sun.replace(/^Your /, "")}`, tile: preview.data.b.sun, orb: "sun" },
               ]} />
-              <div className="tile" style={{ borderColor: "var(--gold)" }}>
+              <div className="tile headline">
                 <span>{text.landingCouple.strongest}</span>
                 <b>{preview.data.strongest}</b>
                 <p className="muted">{text.landingCouple.strongestLocked}</p>
@@ -157,7 +163,7 @@ export function ReportFlow({ kind, locale, text, returnPath }: { kind: Kind; loc
     <form className="panel form" onSubmit={submit} noValidate>
       {cancelled ? <p className="notice">{text.cancelled}</p> : null}
       <BirthFields value={draft} onChange={setDraft} errors={errors} f={f} monthNames={text.monthNames}
-        showName={kind === "couple"} legend={kind === "couple" ? f.yourTitle : undefined} />
+        showName={kind === "couple"} legend={kind === "couple" ? f.yourTitle : undefined} unlock={kind === "couple" ? undefined : text.unlock} />
       {kind === "couple" ? (
         <>
           <hr style={{ border: 0, borderTop: "1px solid var(--rule)", width: "100%", margin: "4px 0" }} />

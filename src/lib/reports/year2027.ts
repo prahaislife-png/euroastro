@@ -8,7 +8,7 @@ import {
   REPORT_YEAR, TRANSIT_PLANETS, monthlyPlacement, yearLunations, yearRetrogrades, yearTransits, type TransitHit,
 } from "../engine/transits";
 import { esc, fill, fmtDay, fmtDayShort, h2, h3, joinList, note, ordinalHouse, p, section } from "./html";
-import { birthLine, disclaimer, reportHead, threeSigns, wrap } from "./common";
+import { birthLine, disclaimer, reportHead, threeSigns, wheelFigure, wrap } from "./common";
 import type { RenderedReport } from "./index";
 
 /** The transits worth writing about: exact this year, or very close. */
@@ -78,7 +78,7 @@ export function buildYear2027(birth: BirthInput, locale: Locale): RenderedReport
 
   parts.push(reportHead({
     kicker: m.report.kicker2027, title: m.products.year2027.name, subtitle: fill(m.report.forName, { name: birth.name }),
-    lines: [birthLine(birth, locale)], extra: threeSigns(chart, locale),
+    lines: [birthLine(birth, locale)], figure: wheelFigure(chart, birth.name, locale), extra: threeSigns(chart, locale),
   }, locale));
 
   if (!chart.timeKnown) {

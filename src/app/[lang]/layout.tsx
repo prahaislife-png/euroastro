@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
 import "../globals.css";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { Sky } from "@/components/Sky";
 import { getMessages, isLocale, locales } from "@/i18n";
 import { env } from "@/lib/env";
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   };
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#17163a" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#070617" };
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
@@ -33,6 +34,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
+        <Sky />
         <SiteHeader locale={lang} />
         <main>{children}</main>
         <SiteFooter locale={lang} />
