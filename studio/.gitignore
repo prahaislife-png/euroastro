@@ -5,3 +5,5 @@ work/
 *.mov
 *.wav
 .cache/
+.hyperframes/
+renders/
