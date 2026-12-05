@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Runs Blender on a virtual screen with the MCP bridge listening on 127.0.0.1:9876.
+# Usage: studio/bin/blender-live start [file.blend] | stop | status
+. "$(dirname "$0")/env.sh"
+log="$STUDIO_TOOLS/logs/blender-live.log"
+up() { (exec 3<>/dev/tcp/127.0.0.1/9876) 2>/dev/null; }
+case "${1:-status}" in
+  start)
+    if up; then echo "already running"; exit 0; fi
+    mkdir -p "$STUDIO_TOOLS/logs"
+    LIBGL_ALWAYS_SOFTWARE=1 nohup xvfb-run -a -s "-screen 0 1920x1080x24" \
+      "$STUDIO_TOOLS/blender/blender" --addons mcp_for_blender ${2:+"$2"} >"$log" 2>&1 &
+    for _ in $(seq 1 30); do sleep 1; if up; then echo "running on 127.0.0.1:9876"; exit 0; fi; done
+    echo "did not start, see $log"; exit 1 ;;
+  stop) pkill -f "blender --addons mcp_for_blender"; pkill Xvfb; echo "stopped" ;;
+  status) if up; then echo "running on 127.0.0.1:9876"; else echo "not running"; fi ;;
+  *) echo "usage: blender-live start [file.blend] | stop | status"; exit 2 ;;
+esac

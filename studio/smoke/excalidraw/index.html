@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+  <body style="margin:0;background:#fff">
+    <div id="out"></div>
+    <script type="module">
+      import { exportToSvg } from "@excalidraw/excalidraw";
+      const base = {
+        angle: 0, strokeColor: "#1e1e1e", backgroundColor: "#ffd43b", fillStyle: "hachure", strokeWidth: 2,
+        strokeStyle: "solid", roughness: 1, opacity: 100, groupIds: [], frameId: null, roundness: { type: 3 },
+        seed: 7, version: 1, versionNonce: 1, isDeleted: false, boundElements: null, updated: 1, link: null, locked: false,
+      };
+      const elements = [
+        { ...base, id: "box", type: "rectangle", x: 40, y: 40, width: 300, height: 140 },
+        { ...base, id: "ring", type: "ellipse", x: 380, y: 40, width: 140, height: 140, backgroundColor: "#a5d8ff" },
+        { ...base, id: "arrow", type: "arrow", x: 340, y: 110, width: 40, height: 0, points: [[0, 0], [40, 0]],
+          lastCommittedPoint: null, startBinding: null, endBinding: null, startArrowhead: null, endArrowhead: "arrow", backgroundColor: "transparent" },
+      ];
+      exportToSvg({ elements, appState: { exportBackground: true, viewBackgroundColor: "#ffffff" }, files: {} })
+        .then((svg) => {
+          document.getElementById("out").appendChild(svg);
+          window.__done = { excalidraw: "svg", shapes: svg.querySelectorAll("path").length };
+        })
+        .catch((e) => { window.__done = { error: String(e) }; });
+    </script>
+  </body>
+</html>

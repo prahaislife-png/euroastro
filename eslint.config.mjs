@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Marketing video toolbox, not part of the site.
+    "studio/**",
   ]),
 ]);
 

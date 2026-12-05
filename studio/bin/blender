@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Blender without a window. Example: studio/bin/blender -b --python scene.py -- out.png
+. "$(dirname "$0")/env.sh"
+exec "$STUDIO_TOOLS/blender/blender" "$@"

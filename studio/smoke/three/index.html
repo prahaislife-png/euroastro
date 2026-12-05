@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <body style="margin:0;background:#070b1c">
+    <canvas id="c" width="540" height="960"></canvas>
+    <script type="module">
+      import * as THREE from "/node_modules/three/build/three.module.js";
+      import gsap from "/node_modules/gsap/index.js";
+      const canvas = document.getElementById("c");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#070b1c");
+      const camera = new THREE.PerspectiveCamera(40, 540 / 960, 0.1, 100);
+      camera.position.set(0, 0, 7);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+      const light = new THREE.DirectionalLight(0xffffff, 2.5);
+      light.position.set(3, 4, 5);
+      scene.add(light);
+      const knot = new THREE.Mesh(
+        new THREE.TorusKnotGeometry(1.1, 0.36, 180, 24),
+        new THREE.MeshStandardMaterial({ color: "#e0b45a", metalness: 0.9, roughness: 0.25 }),
+      );
+      scene.add(knot);
+      const tl = gsap.timeline({ paused: true });
+      tl.to(knot.rotation, { y: Math.PI, x: 0.6, duration: 2, ease: "power2.inOut" });
+      tl.seek(1.3);
+      renderer.render(scene, camera);
+      window.__done = { three: THREE.REVISION, gsap: gsap.version, webgl: renderer.getContext().getParameter(renderer.getContext().VERSION) };
+    </script>
+  </body>
+</html>

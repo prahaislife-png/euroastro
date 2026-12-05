@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Send one command to the running Blender bridge (start it with blender-live).
+
+  blender-send get_scene_info
+  blender-send execute_code script.py
+  blender-send get_viewport_screenshot '{"filepath": "/tmp/view.png", "max_size": 1200}'
+"""
+import json
+import socket
+import sys
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return 2
+    kind = sys.argv[1]
+    params = {}
+    if kind == "execute_code" and len(sys.argv) > 2:
+        with open(sys.argv[2], encoding="utf-8") as handle:
+            params = {"code": handle.read()}
+    elif len(sys.argv) > 2:
+        params = json.loads(sys.argv[2])
+    with socket.create_connection(("127.0.0.1", 9876), timeout=10) as sock:
+        sock.sendall(json.dumps({"type": kind, "params": params}).encode())
+        sock.settimeout(600)
+        data = b""
+        while True:
+            chunk = sock.recv(65536)
+            if not chunk:
+                break
+            data += chunk
+            try:
+                reply = json.loads(data.decode())
+                break
+            except ValueError:
+                continue
+        else:
+            reply = {"status": "error", "message": "no reply"}
+    print(json.dumps(reply, indent=1))
+    return 0 if reply.get("status") == "success" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

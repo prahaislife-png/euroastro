@@ -1,0 +1,7 @@
+node_modules/
+out/
+work/
+*.mp4
+*.mov
+*.wav
+.cache/
