@@ -3,16 +3,16 @@ import { escapeHtml, sendEmail } from "./email";
 import { query, queryOne } from "./db";
 import { signToken } from "./tokens";
 import { itemsReports, type OrderItem } from "./products";
-import { fmt, getMessages, toLocale, type Locale } from "@/i18n";
+import { defaultLocale, fmt, getMessages, localePath, toLocale, type Locale } from "@/i18n";
 
-export function orderUrl(orderId: string): string {
-  return `${env.appUrl}/order/${orderId}?t=${signToken("order", orderId)}`;
+export function orderUrl(orderId: string, locale: Locale = defaultLocale): string {
+  return `${env.appUrl}${localePath(locale, `/order/${orderId}`)}?t=${signToken("order", orderId)}`;
 }
-export function eraseUrl(customerId: string): string {
-  return `${env.appUrl}/delete-my-data?c=${customerId}&t=${signToken("erase", customerId)}`;
+export function eraseUrl(customerId: string, locale: Locale = defaultLocale): string {
+  return `${env.appUrl}${localePath(locale, "/delete-my-data")}?c=${customerId}&t=${signToken("erase", customerId)}`;
 }
-export function withdrawUrl(orderNumber?: string): string {
-  return `${env.appUrl}/withdraw${orderNumber ? `?order=${encodeURIComponent(orderNumber)}` : ""}`;
+export function withdrawUrl(orderNumber?: string, locale: Locale = defaultLocale): string {
+  return `${env.appUrl}${localePath(locale, "/withdraw")}${orderNumber ? `?order=${encodeURIComponent(orderNumber)}` : ""}`;
 }
 
 type Block = { text: string; html: string };

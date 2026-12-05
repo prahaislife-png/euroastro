@@ -1,4 +1,4 @@
-import type { Locale } from "./config";
+import { defaultLocale, type Locale } from "./config";
 import { en, type Messages } from "./messages/en";
 
 const dictionaries: Record<Locale, Messages> = { en };
@@ -20,5 +20,13 @@ export function formatPrice(cents: number, locale: Locale): string {
   }).format(cents / 100);
 }
 
+/** Site path for a locale: the default language has no prefix, others get /de, /fr and so on. */
+export function localePath(locale: Locale, path: string): string {
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  if (locale === defaultLocale) return clean;
+  return clean === "/" ? `/${locale}` : `/${locale}${clean}`;
+}
+
 export type { Messages };
-export { locales, defaultLocale, isLocale, toLocale, type Locale } from "./config";
+export { locales, isLocale, toLocale, type Locale } from "./config";
+export { defaultLocale };

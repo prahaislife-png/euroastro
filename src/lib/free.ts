@@ -1,0 +1,125 @@
+// Free previews. Everything here is safe to send to the browser before payment.
+import { getContent } from "@/content";
+import type { Locale } from "@/i18n/config";
+import type { BirthInput } from "./birth";
+import { buildChart, risingSign, type Chart } from "./engine/chart";
+import { PLANETS, SIGNS, type SignId } from "./engine/core";
+import { COUPLE_THEMES, synastry } from "./engine/synastry";
+import {
+  THEMES, combineScores, lineMainTheme, linePaths, linesNear, scoreHits, subPoints, type LinePath, type Theme,
+} from "./engine/lines";
+import { EUROPE_BOX, pathFromLonLat, project } from "./geo";
+import { CITIES } from "./cities";
+import { chartWheelSvg, PLANET_COLOR, PLANET_GLYPH, SIGN_GLYPHS } from "./reports/svg";
+import { mainTransits, transitTitle } from "./reports/year2027";
+import { fmtDay } from "./reports/html";
+import { getMessages, fmt } from "@/i18n";
+import type { FreeChart, FreeCity, FreeDuo, FreeLine, FreeMap, SignTile, Teaser2027, TeaserCouple } from "./free-types";
+
+type Kind = "sunShort" | "moonShort" | "risingShort";
+function tile(sign: SignId, kind: Kind, locale: Locale): SignTile {
+  const c = getContent(locale);
+  return { sign, name: c.signs[sign].name, glyph: SIGN_GLYPHS[SIGNS.indexOf(sign)], text: c.signs[sign][kind] };
+}
+const moonTile = (chart: Chart, locale: Locale) =>
+  chart.moonSignUncertain ? null : tile(chart.planets.moon.sign, "moonShort", locale);
+
+export function freeChart(birth: BirthInput, locale: Locale): FreeChart {
+  const c = getContent(locale), m = getMessages(locale);
+  const chart = buildChart(birth);
+  const rising = risingSign(chart);
+  return {
+    timeKnown: chart.timeKnown,
+    sun: tile(chart.planets.sun.sign, "sunShort", locale),
+    moon: moonTile(chart, locale),
+    rising: rising ? tile(rising, "risingShort", locale) : null,
+    wheel: chartWheelSvg(chart, fmt(m.report.wheelOf, { name: birth.name })),
+    planets: PLANETS.map((id) => {
+      const p = chart.planets[id];
+      return {
+        id, name: c.points[id].name, glyph: PLANET_GLYPH[id], sign: c.signs[p.sign].name,
+        signGlyph: SIGN_GLYPHS[SIGNS.indexOf(p.sign)],
+        degree: id === "moon" && !chart.timeKnown ? "" : `${Math.floor(p.degree)}°`,
+        house: p.house, retrograde: p.retrograde,
+      };
+    }),
+  };
+}
+
+export function teaser2027(birth: BirthInput, locale: Locale): Teaser2027 {
+  const chart = buildChart(birth);
+  const top = mainTransits(chart)[0];
+  return {
+    timeKnown: chart.timeKnown,
+    sun: tile(chart.planets.sun.sign, "sunShort", locale),
+    moon: moonTile(chart, locale),
+    headline: top
+      ? { title: transitTitle(top, locale).replace(/&#39;/g, "'").replace(/&amp;/g, "&"), dates: top.exact.map((d) => fmtDay(d, locale)) }
+      : null,
+  };
+}
+
+export function teaserCouple(a: BirthInput, b: BirthInput, locale: Locale): TeaserCouple {
+  const c = getContent(locale);
+  const ca = buildChart(a), cb = buildChart(b);
+  const syn = synastry(ca, cb);
+  const best = COUPLE_THEMES.filter((t) => t !== "edge").reduce((x, y) => (syn.scores[y] > syn.scores[x] ? y : x));
+  return {
+    a: { sun: tile(ca.planets.sun.sign, "sunShort", locale), moon: moonTile(ca, locale) },
+    b: { sun: tile(cb.planets.sun.sign, "sunShort", locale), moon: moonTile(cb, locale) },
+    strongest: c.coupleThemes[best].name,
+  };
+}
+
+function labelPoint(path: LinePath): [number, number] {
+  if (path.angle === "mc" || path.angle === "ic") return project(path.points[0][0], EUROPE_BOX.south + 2.2);
+  const inside = path.points.filter((p) => p[1] > EUROPE_BOX.south + 1.5 && p[1] < EUROPE_BOX.north - 1.5
+    && p[0] > EUROPE_BOX.west + 1.5 && p[0] < EUROPE_BOX.east - 1.5);
+  const p = inside[Math.floor(inside.length * 0.15)] ?? path.points[Math.floor(path.points.length / 2)];
+  return project(p[0], p[1]);
+}
+
+/** Lines and nearby-city data for the interactive map. Needs a birth time. */
+export function freeMap(birth: BirthInput, locale: Locale): FreeMap | null {
+  const c = getContent(locale);
+  const chart = buildChart(birth);
+  if (!chart.timeKnown) return null;
+  const points = subPoints(chart);
+  const seen = new Set<string>();
+  const lines: FreeLine[] = [];
+  for (const path of linePaths(points, EUROPE_BOX)) {
+    let key = `${path.planet}-${path.angle}`;
+    if (seen.has(key)) key += `-${lines.length}`;
+    seen.add(key);
+    lines.push({
+      key, planet: path.planet, planetName: c.points[path.planet].name, glyph: PLANET_GLYPH[path.planet], angle: path.angle,
+      angleName: c.angleNames[path.angle].short, color: PLANET_COLOR[path.planet], theme: lineMainTheme(path.planet, path.angle),
+      d: pathFromLonLat(path.points), label: labelPoint(path),
+    });
+  }
+  const cities: FreeCity[] = CITIES.map((city) => {
+    const [x, y] = project(city.lon, city.lat);
+    return {
+      slug: city.slug, name: city.name, x, y,
+      hits: linesNear(points, city.lat, city.lon).map((h) => [`${h.planet}-${h.angle}`, Math.round(h.distanceKm / 10) * 10] as [string, number]),
+    };
+  });
+  return { lines, cities };
+}
+
+/** Duo mode: both maps, plus the cities that suit both people for each theme (names only). */
+export function freeDuo(a: BirthInput, b: BirthInput, locale: Locale): FreeDuo | null {
+  const ma = freeMap(a, locale), mb = freeMap(b, locale);
+  if (!ma || !mb) return null;
+  const pa = subPoints(buildChart(a)), pb = subPoints(buildChart(b));
+  const scored = CITIES.map((city) => ({
+    city,
+    scores: combineScores(scoreHits(linesNear(pa, city.lat, city.lon)), scoreHits(linesNear(pb, city.lat, city.lon))),
+  }));
+  const best = {} as Record<Theme, { slug: string; name: string }[]>;
+  for (const t of THEMES) {
+    best[t] = [...scored].sort((x, y) => y.scores[t] - x.scores[t]).filter((s) => s.scores[t] > 55).slice(0, 5)
+      .map((s) => ({ slug: s.city.slug, name: s.city.name }));
+  }
+  return { a: ma, b: mb, best };
+}

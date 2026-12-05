@@ -6,3 +6,4 @@ export { year } from "./year";
 export { couple, coupleThemes, elementPairs, pairAspect, pairNoun } from "./couple";
 export { portrait, mapReport } from "./reports";
 export { cityPage } from "./cities";
+export { legal, type LegalPage } from "./legal";

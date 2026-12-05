@@ -40,6 +40,9 @@ export async function POST(request: Request): Promise<Response> {
     birth.b = b;
   }
   const name = parseText(body.name, 80) ?? a.name;
+  // Map lines cannot be placed without a birth time.
+  const wantsMap = PRODUCTS[product].reports.includes("map") || addon === "map";
+  if (wantsMap && !a.time) return badRequest("time_required");
 
   let items;
   try {
