@@ -16,6 +16,19 @@ export const en = {
     immediateDelivery:
       "I want my report now, and I understand that I lose my 14-day right to withdraw once it is delivered.",
   },
+  report: {
+    kicker2027: "Your year ahead",
+    kickerPortrait: "Birth chart reading",
+    kickerCouple: "Two charts compared",
+    kickerMap: "Astrocartography",
+    forName: "Prepared for {name}",
+    sun: "Sun", moon: "Moon", rising: "Rising",
+    needsTime: "Needs birth time",
+    wheelOf: "Birth chart of {name}",
+    solar: "solar", lunar: "lunar",
+    house: "house",
+    retrograde: "retrograde",
+  },
   disclaimer:
     "Euroastro reports are guidance and entertainment. They are not advice on health, money or legal matters, and they do not predict outcomes.",
   footer: {
