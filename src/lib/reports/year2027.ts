@@ -23,19 +23,49 @@ export function transitTitle(hit: TransitHit, locale: Locale): string {
   });
 }
 
-function transitCard(hit: TransitHit, locale: Locale): string {
+const PERSONAL = ["sun", "moon", "mercury", "venus", "mars", "asc", "mc"] as const;
+type Personal = (typeof PERSONAL)[number];
+const isPersonal = (p: string): p is Personal => (PERSONAL as readonly string[]).includes(p);
+
+/** The dedicated reading for a transit: text and advice. */
+function transitReading(hit: TransitHit, locale: Locale): { text: string; advice: string } {
   const c = getContent(locale);
-  const action = c.transitAction[hit.transit][natureOf(hit.aspect)];
-  const meta: string[] = [];
-  if (hit.exact.length) meta.push(fill(c.year.exact, { dates: joinList(hit.exact.map((d) => fmtDay(d, locale)), locale) }));
-  else meta.push(fill(c.year.closest, { date: fmtDay(hit.closestDate, locale) }));
+  const nature = natureOf(hit.aspect);
+  return isPersonal(hit.natal) ? c.transitTexts[hit.transit][hit.natal][nature] : c.cycleTexts[hit.transit][nature];
+}
+
+/** "Your Sun is in Cancer, a sign that ... It sits in your 9th house, so ..." */
+function natalContext(hit: TransitHit, chart: Chart, locale: Locale): string {
+  const c = getContent(locale), y = c.year;
+  if (!isPersonal(hit.natal)) return "";
+  const lon = hit.natal === "asc" ? chart.angles!.asc : hit.natal === "mc" ? chart.angles!.mc : chart.planets[hit.natal].lon;
+  const sign = signOf(lon);
+  let out = fill(y.context, { natal: c.points[hit.natal].name, sign: c.signs[sign].name, style: c.signs[sign].style });
+  const house = hit.natal === "asc" || hit.natal === "mc" ? null : chart.planets[hit.natal].house;
+  if (house) out += " " + fill(y.contextHouse, { house: `${ordinalHouse(house)} house`, area: c.houses[house - 1].area });
+  return out;
+}
+
+function passesLine(hit: TransitHit, locale: Locale): string {
+  const y = getContent(locale).year;
+  const d = hit.exact.map((x) => fmtDay(x, locale));
+  if (d.length === 0) return fill(y.passes.none, { a: fmtDay(hit.closestDate, locale) });
+  if (d.length === 1) return fill(y.passes.one, { a: d[0] });
+  if (d.length === 2) return fill(y.passes.two, { a: d[0], b: d[1] });
+  return fill(y.passes.three, { a: d[0], b: d[1], c: joinList(d.slice(2), locale) });
+}
+
+function transitCard(hit: TransitHit, chart: Chart, locale: Locale, top = false): string {
+  const c = getContent(locale);
+  const reading = transitReading(hit, locale);
+  const meta = [passesLine(hit, locale)];
   if (hit.windows.length) {
     meta.push(fill(c.year.active, {
-      periods: joinList(hit.windows.map((w) => `${fmtDayShort(w.from, locale)} – ${fmtDayShort(w.to, locale)}`), locale),
+      periods: joinList(hit.windows.map((w) => `${fmtDayShort(w.from, locale)} \u2013 ${fmtDayShort(w.to, locale)}`), locale),
     }));
   }
-  const body = [action.does, hit.natal === hit.transit ? c.cycleNote[hit.transit] : c.points[hit.natal].transitArea];
-  return `<div class="ea-card"><h3>${transitTitle(hit, locale)}</h3><p class="ea-meta">${meta.join(" ")}</p>${p(esc(body.join(" ")))}${p(esc(action.advice), "ea-advice")}</div>`;
+  const context = natalContext(hit, chart, locale);
+  return `<div class="ea-card"><h3>${transitTitle(hit, locale)}</h3>${top ? p(esc(c.year.weightTop), "ea-meta") : ""}${p(esc(reading.text))}${context ? p(context) : ""}<p class="ea-meta">${meta.join(" ")}</p>${p(esc(reading.advice), "ea-advice")}</div>`;
 }
 
 export function buildYear2027(birth: BirthInput, locale: Locale): RenderedReport {
@@ -62,7 +92,7 @@ export function buildYear2027(birth: BirthInput, locale: Locale): RenderedReport
   }
 
   // Headline
-  parts.push(section("", h2(y.headlineTitle) + (transits[0] ? transitCard(transits[0], locale) : p(esc(y.headlineNone)))));
+  parts.push(section("", h2(y.headlineTitle) + (transits[0] ? transitCard(transits[0], chart, locale, true) : p(esc(y.headlineNone)))));
 
   // The sky of the year
   const sky: string[] = [h2(y.sky.title), p(esc(y.sky.intro))];
@@ -91,7 +121,7 @@ export function buildYear2027(birth: BirthInput, locale: Locale): RenderedReport
 
   // Major transits
   if (transits.length > 1) {
-    parts.push(section("", h2(y.transitsTitle) + p(esc(y.transitsIntro)) + transits.slice(1).map((t) => transitCard(t, locale)).join("")));
+    parts.push(section("", h2(y.transitsTitle) + p(esc(y.transitsIntro)) + transits.slice(1).map((t) => transitCard(t, chart, locale)).join("")));
   }
 
   // Jupiter and Saturn through the houses
@@ -111,17 +141,32 @@ export function buildYear2027(birth: BirthInput, locale: Locale): RenderedReport
       const reading = l.house
         ? esc(l.kind === "new" ? c.houses[l.house - 1].newMoon : c.houses[l.house - 1].fullMoon)
         : fill(y.bySign, { theme: c.signs[l.sign].lunation });
-      const extra = [l.eclipse ? esc(y.eclipseTag) : "", l.touches.length ? fill(y.touches, { points: joinList(l.touches.map((t) => c.points[t].name), locale) }) : ""]
-        .filter(Boolean).join(" ");
+      const linked = l.touches.map((pt) => transits.find((t) => t.natal === pt)).find(Boolean);
+      const extra = [
+        l.eclipse ? esc(y.eclipseTag) : "",
+        linked
+          ? fill(y.lunationLink, {
+              natal: c.points[linked.natal].name, transit: c.points[linked.transit].name,
+              moon: l.kind === "new" ? y.newMoon : y.fullMoon, theme: c.transitTheme[linked.transit],
+            })
+          : l.touches.length ? fill(y.touches, { points: joinList(l.touches.map((t) => c.points[t].name), locale) }) : "",
+      ].filter(Boolean).join(" ");
       items.push(p(`<b>${head}</b> ${reading}${extra ? " " + extra : ""}`));
     }
+    const monthStart = Date.UTC(REPORT_YEAR, mo, 1), monthEnd = Date.UTC(REPORT_YEAR, mo + 1, 1);
+    const background: string[] = [];
     for (const t of transits) {
-      for (const d of t.exact.filter((x) => x.getUTCMonth() === mo)) {
-        items.push(p(fill(y.transitPeak, {
+      const peaks = t.exact.filter((x) => x.getUTCMonth() === mo);
+      for (const d of peaks) {
+        items.push(p(`<b>${fill(y.transitPeak, {
           transit: c.points[t.transit].name, verb: c.aspectNames[t.aspect].verb, natal: c.points[t.natal].name, date: fmtDay(d, locale),
-        })));
+        })}</b> ${fill(y.peakAdvice, { advice: transitReading(t, locale).advice })}`));
+      }
+      if (!peaks.length && t.windows.some((w) => w.from.getTime() < monthEnd && w.to.getTime() >= monthStart)) {
+        background.push(fill(y.backgroundItem, { transit: c.points[t.transit].name, adj: c.aspectNames[t.aspect].adj, natal: c.points[t.natal].name }));
       }
     }
+    if (background.length) items.push(p(fill(y.background, { list: joinList(background.slice(0, 4), locale) }), "ea-meta"));
     for (const r of retros.filter((x) => x.from.getUTCFullYear() === REPORT_YEAR && x.from.getUTCMonth() === mo)) {
       items.push(p(fill(y.retroLine, {
         planet: c.points[r.planet].name, from: fmtDayShort(r.from, locale), to: fmtDayShort(r.to, locale),

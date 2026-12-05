@@ -17,6 +17,8 @@ type SignText = {
   mars: string;
   /** How a new or full moon in this sign feels, used when the birth time is unknown. */
   lunation: string;
+  /** How a point in this sign meets a transit: completes "a sign that ...". */
+  style: string;
 };
 
 export const signs: Record<SignId, SignText> = {
@@ -32,6 +34,7 @@ export const signs: Record<SignId, SignText> = {
     venus: "You love with enthusiasm and like a little chase. Affection is shown by doing, daring and showing up.",
     mars: "Your drive is at home here: fast, competitive and honest. You work best in bursts with a clear target.",
     lunation: "the urge to begin, speak up and move",
+    style: "meets things head-on, so you are likely to respond fast and directly",
   },
   taurus: {
     name: "Taurus", glyph: "♉︎", dates: "20 April to 20 May", keywords: "steady, sensual, loyal",
@@ -45,6 +48,7 @@ export const signs: Record<SignId, SignText> = {
     venus: "Venus is at home here: you love through touch, loyalty and shared comfort, and you take your time committing.",
     mars: "Your drive is slow to start and very hard to stop. You win by endurance rather than speed.",
     lunation: "slowing down, enjoying what you have and making something solid",
+    style: "moves at its own pace, so you will want to hold your ground and change only what you choose",
   },
   gemini: {
     name: "Gemini", glyph: "♊︎", dates: "21 May to 20 June", keywords: "curious, quick, sociable",
@@ -58,6 +62,7 @@ export const signs: Record<SignId, SignText> = {
     venus: "You love with words and wit. Shared jokes and good conversation matter more to you than grand gestures.",
     mars: "Your energy scatters across many projects and is at its best when it can switch between them.",
     lunation: "conversations, short trips and fresh information",
+    style: "handles change by talking, learning and keeping its options open",
   },
   cancer: {
     name: "Cancer", glyph: "♋︎", dates: "21 June to 22 July", keywords: "caring, protective, intuitive",
@@ -71,6 +76,7 @@ export const signs: Record<SignId, SignText> = {
     venus: "You love by caring: cooking, remembering, protecting. You need to feel safe before you open up.",
     mars: "Your drive is indirect and persistent, and fiercest when someone you love needs defending.",
     lunation: "home, family and what makes you feel safe",
+    style: "protects what it loves first, so home and the people close to you colour how this feels",
   },
   leo: {
     name: "Leo", glyph: "♌︎", dates: "23 July to 22 August", keywords: "warm, proud, creative",
@@ -84,6 +90,7 @@ export const signs: Record<SignId, SignText> = {
     venus: "You love grandly and loyally. Romance, attention and generous gestures are your language.",
     mars: "Your drive is proud and steady. You work hardest for things you can put your name to.",
     lunation: "play, creativity and letting yourself be seen",
+    style: "needs to stay true to its heart, so pride and self-expression are part of the story",
   },
   virgo: {
     name: "Virgo", glyph: "♍︎", dates: "23 August to 22 September", keywords: "precise, helpful, thoughtful",
@@ -97,6 +104,7 @@ export const signs: Record<SignId, SignText> = {
     venus: "You love through thoughtful acts and reliability. You notice what your partner needs before they ask.",
     mars: "Your energy is methodical. You get a great deal done by doing it properly, step by step.",
     lunation: "sorting, refining and looking after the daily routine",
+    style: "copes by analysing and improving, so the temptation is to fix every detail",
   },
   libra: {
     name: "Libra", glyph: "♎︎", dates: "23 September to 22 October", keywords: "fair, charming, relational",
@@ -110,6 +118,7 @@ export const signs: Record<SignId, SignText> = {
     venus: "Venus is at home here: you love with grace, fairness and romance, and you bloom in a committed pair.",
     mars: "Your drive works through cooperation and persuasion. You fight best for fairness.",
     lunation: "partnership, fairness and restoring balance",
+    style: "looks for balance and for the other person's view, so decisions may take time",
   },
   scorpio: {
     name: "Scorpio", glyph: "♏︎", dates: "23 October to 21 November", keywords: "intense, private, perceptive",
@@ -123,6 +132,7 @@ export const signs: Record<SignId, SignText> = {
     venus: "You love all or nothing. Depth, loyalty and honesty matter far more to you than charm.",
     mars: "Mars is strong here: focused, strategic and unstoppable once committed.",
     lunation: "honesty, letting go and what lies under the surface",
+    style: "feels things intensely and in private, so much of this happens below the surface",
   },
   sagittarius: {
     name: "Sagittarius", glyph: "♐︎", dates: "22 November to 21 December", keywords: "free, hopeful, frank",
@@ -136,6 +146,7 @@ export const signs: Record<SignId, SignText> = {
     venus: "You love with humour and freedom. A partner is a fellow traveller, not a keeper.",
     mars: "Your drive is adventurous and comes in gallops. You need a goal worth believing in.",
     lunation: "travel, learning and the bigger picture",
+    style: "looks for the meaning and for the way out, so you will want room to move",
   },
   capricorn: {
     name: "Capricorn", glyph: "♑︎", dates: "22 December to 19 January", keywords: "responsible, ambitious, dry-witted",
@@ -149,6 +160,7 @@ export const signs: Record<SignId, SignText> = {
     venus: "You love seriously and for the long term. Commitment and respect are your romance.",
     mars: "Mars is strong here: disciplined, strategic and tireless on a long climb.",
     lunation: "responsibility, long-term plans and what you are building",
+    style: "answers with discipline and a plan, so you are likely to take this seriously and get to work",
   },
   aquarius: {
     name: "Aquarius", glyph: "♒︎", dates: "20 January to 18 February", keywords: "independent, inventive, humane",
@@ -162,6 +174,7 @@ export const signs: Record<SignId, SignText> = {
     venus: "You love as a friend first. Freedom, honesty and shared ideals keep you close.",
     mars: "Your drive is stubborn and principled, and strongest in a cause or a team.",
     lunation: "friends, community and doing things differently",
+    style: "steps back to think for itself, so you will want to handle this in your own way",
   },
   pisces: {
     name: "Pisces", glyph: "♓︎", dates: "19 February to 20 March", keywords: "sensitive, imaginative, kind",
@@ -175,6 +188,7 @@ export const signs: Record<SignId, SignText> = {
     venus: "Venus is at her most romantic here: you love tenderly, forgivingly and with great imagination.",
     mars: "Your drive flows rather than pushes. You act on inspiration and for people you care about.",
     lunation: "rest, imagination and letting things dissolve",
+    style: "absorbs everything around it, so your sensitivity is high and rest matters",
   },
 };
 

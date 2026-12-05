@@ -1,5 +1,6 @@
 export { signs, elements, modes } from "./signs";
-export { points, planetIds, aspectNames, natalAspect, transitAction, cycleNote } from "./planets";
+export { points, planetIds, aspectNames, natalAspect } from "./planets";
+export { transitTexts, cycleTexts, transitTheme } from "./transits";
 export { houses } from "./houses";
 export { themes, angleNames, linePlanet, lineCombo } from "./lines";
 export { year } from "./year";

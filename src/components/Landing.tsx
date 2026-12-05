@@ -1,4 +1,5 @@
-import { getMessages, type Locale } from "@/i18n";
+import Link from "next/link";
+import { getMessages, localePath, type Locale } from "@/i18n";
 import { flowText, price } from "@/lib/page";
 import type { ProductId } from "@/lib/products";
 import { ReportFlow } from "./ReportFlow";
@@ -35,6 +36,7 @@ export function Landing({
           </ul>
           <p className="price">{price(kind, locale)}<small>{m.checkout.inclVat}</small></p>
           <p className="muted small">{m.landing2027.delivery}{note ? ` ${note}` : ""}</p>
+          <p><Link href={localePath(locale, `/sample/${kind}`)} prefetch={false}>{m.sample.link}</Link></p>
         </div>
       </div>
     </section>

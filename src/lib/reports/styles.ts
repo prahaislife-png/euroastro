@@ -62,5 +62,9 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ea-report .ea-brand{display:block;font-family:Fraunces,Georgia,serif;font-size:13pt;letter-spacing:.08em;margin:0 0 28mm}
 .ea-report h2{break-after:avoid}
 .ea-report h3{break-after:avoid}
+.ea-report h2+p{break-after:avoid}
+.ea-report .ea-card{break-inside:auto;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ea-report .ea-card h3,.ea-report .ea-card .ea-meta{break-after:avoid}
+.ea-report .ea-month{break-inside:auto}
 .ea-report p{orphans:3;widows:3}
 `;

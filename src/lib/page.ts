@@ -35,5 +35,6 @@ export function mapFlowText(locale: Locale, returnPath: string): MapFlowText {
     themes: { love: c.themes.love.name, career: c.themes.career.name, rest: c.themes.rest.name, growth: c.themes.growth.name },
     cityBase: localePath(locale, "/city"), includes: m.map.includes, price: price("map", locale),
     duoPath: localePath(locale, "/duo"), returnPath: localePath(locale, returnPath),
+    samplePath: localePath(locale, "/sample/map"), sampleLink: m.sample.link,
   };
 }

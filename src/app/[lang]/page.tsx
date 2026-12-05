@@ -38,6 +38,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               </Link>
             ))}
           </div>
+          <p className="small" style={{ margin: "14px 0 0" }}>
+            {m.sample.link}:{" "}
+            {cards.map((c, i) => (
+              <span key={c.id}>{i ? ", " : ""}<Link href={localePath(locale, `/sample/${c.id}`)} prefetch={false}>{m.products[c.id].name}</Link></span>
+            ))}
+          </p>
           <div className="card" style={{ marginTop: 16, display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", justifyContent: "space-between" }}>
             <div>
               <h3>{h.bundleTitle}</h3>

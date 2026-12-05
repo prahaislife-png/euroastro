@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MapFlow } from "@/components/MapFlow";
-import { getMessages, toLocale } from "@/i18n";
+import Link from "next/link";
+import { getMessages, localePath, toLocale } from "@/i18n";
 import { mapFlowText, pageLocale } from "@/lib/page";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/map">): Promise<Metadata> {
@@ -17,6 +18,7 @@ export default async function Page({ params }: PageProps<"/[lang]/map">) {
         <p className="kicker">{getMessages(locale).nav.map}</p>
         <h1>{t.title}</h1>
         <p className="lead">{t.lead}</p>
+        <p><Link href={localePath(locale, "/sample/map")} prefetch={false}>{getMessages(locale).sample.link}</Link></p>
         <div style={{ marginTop: 24 }}>
           <MapFlow mode="single" locale={locale} text={mapFlowText(locale, "/map")} />
         </div>

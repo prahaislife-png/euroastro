@@ -16,6 +16,8 @@ export type MapFlowText = CheckoutText & MapText & {
   price: string;
   duoPath: string;
   returnPath: string;
+  samplePath: string;
+  sampleLink: string;
 };
 
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
@@ -103,6 +105,7 @@ export function MapFlow({ mode, locale, text }: { mode: "single" | "duo"; locale
             <p className="lead">{text.map.offerLead}</p>
             <ul className="checks">{text.includes.map((i) => <li key={i}>{i}</li>)}</ul>
             <p className="price">{text.price}<small>{text.checkout.inclVat}</small></p>
+            <p><Link href={text.samplePath} prefetch={false}>{text.sampleLink}</Link></p>
           </div>
           <div className="panel">
             <Checkout product="map" birth={birth} locale={locale} text={text} returnPath={text.returnPath} />

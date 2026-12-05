@@ -38,6 +38,18 @@ export const en = {
     retrograde: "retrograde",
   },
   share: { kicker: "My three signs" },
+  sample: {
+    kicker: "Sample report",
+    title: "Sample: {report}",
+    metaDescription: "Read a complete sample of the Euroastro {report} report before you buy.",
+    notice: "This is a complete sample, made for an invented person: {who}. Your own report is calculated from your birth details and reads differently.",
+    who: "{name}, born {birth}",
+    whoCouple: "{a} and {b}",
+    pdf: "Download this sample as a PDF",
+    cta: "Get my own {report}",
+    link: "Read a full sample report",
+    others: "Other samples",
+  },
   disclaimer:
     "Euroastro reports are guidance and entertainment. They are not advice on health, money or legal matters, and they do not predict outcomes.",
   footer: {
