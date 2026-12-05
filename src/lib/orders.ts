@@ -7,6 +7,7 @@ import { toLocale } from "@/i18n/config";
 import { renderReport, wrapReportDocument } from "./reports";
 import { htmlToPdf } from "./pdf";
 import { sendOrderEmail } from "./emails";
+import { isUuid } from "./tokens";
 import { getVoucherByOrder, processPaidVoucher } from "./gifts";
 
 export type OrderStatus = "pending" | "paid" | "fulfilled" | "refunded" | "expired";
@@ -113,7 +114,8 @@ export async function getReportPdf(orderId: string, product: string): Promise<Bu
  */
 export async function markOrderPaid(session: Stripe.Checkout.Session): Promise<string | null> {
   const orderId = session.client_reference_id;
-  if (!orderId || session.payment_status !== "paid") return null;
+  // The Stripe account may serve other sites too: ignore sessions that are not Euroastro orders.
+  if (!isUuid(orderId) || session.payment_status !== "paid") return null;
   const paymentIntent =
     typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
   const row = await queryOne<{ id: string }>(
