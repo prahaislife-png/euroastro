@@ -1,0 +1,35 @@
+{
+  "name": "euroastro",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:places": "node scripts/import-places.mjs"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "^158.0.0",
+    "@vercel/analytics": "^2.0.1",
+    "astronomy-engine": "^2.1.19",
+    "next": "16.5.0",
+    "pg": "^8.23.1",
+    "puppeteer-core": "^25.19.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stripe": "^23.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
