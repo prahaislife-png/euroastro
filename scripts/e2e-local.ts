@@ -8,7 +8,7 @@ import { signToken } from "../src/lib/tokens";
 
 const a = { name: "Anna", date: "1990-07-15", time: "14:30", place: "Prague, Czechia", lat: 50.0755, lon: 14.4378, tz: "Europe/Prague" };
 const b = { name: "Tomás", date: "1988-03-02", time: null, place: "Lisbon, Portugal", lat: 38.72, lon: -9.14, tz: "Europe/Lisbon" };
-const [product, addon] = process.argv.slice(2);
+const [product, addon] = process.argv.slice(2).filter((x) => !x.startsWith("--"));
 (async () => {
   const items = buildItems(product as never, (addon || null) as never);
   const t0 = Date.now();
@@ -32,5 +32,19 @@ const [product, addon] = process.argv.slice(2);
   // Replay: must be idempotent.
   const again = await fetch("http://localhost:3000/api/stripe/webhook", { method: "POST", headers: { "stripe-signature": header }, body: payload });
   console.log("replay", again.status, await again.text());
+  if (process.argv.includes("--refund")) {
+    // A full refund in Stripe arrives as charge.refunded: the order loses access to its reports.
+    const refund = JSON.stringify({
+      id: `evt_test_refund_${Date.now()}`, object: "event", type: "charge.refunded",
+      data: { object: { id: `ch_test_${Date.now()}`, object: "charge", refunded: true, payment_intent: event.data.object.payment_intent } },
+    });
+    const sig = Stripe.webhooks.generateTestHeaderString({ payload: refund, secret: process.env.STRIPE_WEBHOOK_SECRET! });
+    const r = await fetch("http://localhost:3000/api/stripe/webhook", { method: "POST", headers: { "stripe-signature": sig }, body: refund });
+    const after = await query("SELECT status, refunded_at IS NOT NULL AS refunded FROM orders WHERE id=$1", [orderId]);
+    const token = signToken("order", orderId);
+    const page = await fetch(`http://localhost:3000/order/${orderId}?t=${token}`).then((x) => x.text());
+    const pdf = await fetch(`http://localhost:3000/api/order/${orderId}/pdf/${items[0].reports[0]}?t=${token}`);
+    console.log("refund webhook", r.status, JSON.stringify(after), "| page shows report:", page.includes("ea-report"), "| page says refunded:", page.includes("refunded"), "| pdf:", pdf.status);
+  }
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
