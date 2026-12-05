@@ -8,6 +8,7 @@ import type { Theme } from "@/lib/engine/lines";
 import { BirthFields, draftFromBirth, emptyDraft, loadStoredBirth, storeBirth, validateDraft, type BirthDraft } from "./BirthFields";
 import { Checkout, type CheckoutText } from "./Checkout";
 import { EuropeMap, type MapText } from "./EuropeMap";
+import { Explain } from "./Explain";
 
 export type MapFlowText = CheckoutText & MapText & {
   monthNames: string[];
@@ -78,20 +79,36 @@ export function MapFlow({ mode, locale, text }: { mode: "single" | "duo"; locale
               { name: fill(text.duo.person, { name: partnerBirth.name }), data: duo.b, faint: true },
             ]} />
             <div className="panel">
-              <h2>{text.duo.bestTitle}</h2>
+              <p className="kicker">{text.duo.bestTitle}</p>
+              <h2 style={{ fontSize: "1.9rem" }}>
+                {duo.top ? fill(text.duo.summary, { city: duo.top.name, themes: duo.top.themes.map((th) => text.themes[th].toLowerCase()).join(", ") }) : text.duo.summaryNone}
+              </h2>
               <p className="muted">{text.duo.bestHelp}</p>
               <div className="grid two">
                 {THEMES.map((th) => (
                   <div key={th}>
-                    <h3>{text.themes[th]}</h3>
+                    <p className={`tag ${th}`} style={{ marginBottom: 12 }}>{text.themes[th]}</p>
                     {duo.best[th].length ? (
-                      <ol style={{ margin: 0, paddingLeft: "1.2em" }}>
-                        {duo.best[th].map((c) => <li key={c.slug}><Link href={`${text.cityBase}/${c.slug}`} prefetch={false}>{c.name}</Link></li>)}
-                      </ol>
-                    ) : <p className="muted">{"–"}</p>}
+                      <div className="stack">
+                        {duo.best[th].map((c, i) => (
+                          <div className="city-card" key={c.slug}>
+                            <div className="city-head">
+                              <span className="rank">0{i + 1}</span>
+                              <h3><Link href={`${text.cityBase}/${c.slug}`} prefetch={false}>{c.name}</Link></h3>
+                            </div>
+                            {([[birth.name, c.a], [partnerBirth.name, c.b]] as const).map(([who, side]) => (
+                              <p className="small" key={who} style={{ margin: "6px 0 0" }}>
+                                <b>{who}:</b> {side ? <>{side.meaning} <span className="muted">({side.lines.join("; ")})</span></> : <span className="muted">{text.duo.noLines}</span>}
+                              </p>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    ) : <p className="muted small">{text.duo.none}</p>}
                   </div>
                 ))}
               </div>
+              <Explain todo={text.duo.todo} labels={text.result} />
             </div>
           </>
         ) : null}

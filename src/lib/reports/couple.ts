@@ -4,7 +4,7 @@ import { getContent } from "@/content";
 import type { BirthInput } from "../birth";
 import { buildChart, natureOf, risingSign, type Chart } from "../engine/chart";
 import { COUPLE_THEMES, synastry } from "../engine/synastry";
-import { esc, fill, h2, h3, joinList, note, p, section } from "./html";
+import { esc, fill, h2, h3, joinList, note, p, section, todo } from "./html";
 import { birthLine, disclaimer, reportHead, wheelFigure, wrap } from "./common";
 import { COLORS } from "./svg";
 import type { RenderedReport } from "./index";
@@ -43,7 +43,7 @@ export function buildCouple(a: BirthInput, b: BirthInput, locale: Locale): Rende
   const scores = COUPLE_THEMES.map((theme) => {
     const text = c.coupleThemes[theme], score = syn.scores[theme];
     const band = score >= 67 ? text.high : score >= 40 ? text.mid : text.low;
-    return `<div class="ea-card"><div class="ea-score"><h3>${esc(text.name)}</h3><b>${score}</b></div><div class="ea-bar"><i style="width:${score}%;background:${THEME_COLOR[theme]}"></i></div><p class="ea-meta">${esc(text.question)}</p>${p(esc(band))}</div>`;
+    return `<div class="ea-card"><div class="ea-score"><h3>${esc(text.name)}</h3><b>${score}</b></div><div class="ea-bar"><i style="width:${score}%;background:${THEME_COLOR[theme]}"></i></div><p class="ea-meta">${esc(text.question)}</p>${p(esc(band))}${todo(c.labels.todo, score >= 67 ? c.themeRemedy[theme].high : score >= 40 ? c.themeRemedy[theme].mid : c.themeRemedy[theme].low)}</div>`;
   });
   parts.push(section("", h2(t.scoresTitle) + p(esc(t.scoresIntro)) + scores.join("")));
 
@@ -55,12 +55,14 @@ export function buildCouple(a: BirthInput, b: BirthInput, locale: Locale): Rende
     if (seen.has(k)) continue;
     seen.add(k);
     const A = c.points[s.a], B = c.points[s.b];
-    const an = c.pairNoun[s.a], bn = c.pairNoun[s.b];
-    links.push(h3(`${a.name}’s ${A.name} ${c.aspectNames[s.aspect].name} ${b.name}’s ${B.name}`)
-      + p(fill(c.pairAspect[natureOf(s.aspect)], {
-        A: a.name, B: b.name, a: A.name, b: B.name,
-        an: `${a.name}’s ${an}`, bn: `${b.name}’s ${bn}`,
-      })));
+    const nature = natureOf(s.aspect);
+    const core = c.pairCore(s.a, s.b);
+    const names = { A: first.a, B: first.b, a: A.name, b: B.name };
+    links.push(h3(`${first.a}\u2019s ${A.name} ${c.aspectNames[s.aspect].name} ${first.b}\u2019s ${B.name}`)
+      + p(core
+        ? `${esc(core)} ${fill(c.coupleNature[nature], names)}`
+        : fill(c.pairAspect[nature], { ...names, an: `${first.a}\u2019s ${c.pairNoun[s.a]}`, bn: `${first.b}\u2019s ${c.pairNoun[s.b]}` }))
+      + (s.theme === "edge" && nature === "soft" ? "" : todo(c.labels.todo, c.linkRemedy[s.theme][nature])));
     if (links.length >= 8) break;
   }
   if (links.length) parts.push(section("", h2(t.linksTitle) + p(esc(t.linksIntro)) + links.join("")));

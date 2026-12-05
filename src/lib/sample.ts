@@ -14,11 +14,16 @@ export const SAMPLE_B: BirthInput = {
 
 export const SAMPLE_REPORTS = REPORT_IDS;
 /** Sales page each sample leads back to. */
-export const SAMPLE_BUY_PATH: Record<ReportId, string> = { year2027: "/2027", map: "/map", portrait: "/portrait", couple: "/couple" };
+export const SAMPLE_BUY_PATH: Record<ReportId, string> = { year2027: "/2027", map: "/map", portrait: "/portrait", couple: "/couple", move: "/move-to-europe" };
+
+/** The Move to Europe sample uses an invented person born in India. */
+export const SAMPLE_INDIA: BirthInput = {
+  name: "Ananya", date: "1996-11-18", time: "07:25", place: "Pune, India", lat: 18.5204, lon: 73.8567, tz: "Asia/Kolkata",
+};
 export const samplePdfPath = (report: ReportId) => `/samples/euroastro-sample-${report}.pdf`;
 
 export function sampleBirth(report: ReportId): OrderBirth {
-  return report === "couple" ? { a: SAMPLE_A, b: SAMPLE_B } : { a: SAMPLE_A };
+  return report === "couple" ? { a: SAMPLE_A, b: SAMPLE_B } : { a: report === "move" ? SAMPLE_INDIA : SAMPLE_A };
 }
 
 const cache = new Map<string, RenderedReport>();

@@ -5,9 +5,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Messages } from "@/i18n";
 import type { FreeCity, FreeLine, FreeMap } from "@/lib/free-types";
 import { MAP_HEIGHT, MAP_WIDTH } from "@/lib/geo";
+import { Explain } from "./Explain";
 import type { Theme } from "@/lib/engine/lines";
 
-export type MapText = { map: Messages["map"]; themes: Record<Theme, string>; cityBase: string };
+export type MapText = { map: Messages["map"]; themes: Record<Theme, string>; cityBase: string; result: Messages["result"] };
 type Layer = { name: string; data: FreeMap; faint?: boolean };
 type View = { x: number; y: number; w: number };
 
@@ -130,6 +131,8 @@ export function EuropeMap({ layers, text }: { layers: Layer[]; text: MapText }) 
   };
 
   const chosen = selected ? cities.find((c) => c.slug === selected) ?? null : null;
+  const chosenInfo = chosen ? layers[0].data.cities.find((c) => c.slug === chosen.slug) ?? null : null;
+  const firstHit = chosenInfo?.hits[0] ? layers[0].data.lines.find((l) => `${l.planet}-${l.angle}` === chosenInfo.hits[0][0]) ?? null : null;
   const hitsOf = (layer: Layer, city: FreeCity) => {
     const lc = layer.data.cities.find((c) => c.slug === city.slug);
     return (lc?.hits ?? []).map(([key, km]) => ({ line: layer.data.lines.find((l) => `${l.planet}-${l.angle}` === key), km }))
@@ -189,7 +192,19 @@ export function EuropeMap({ layers, text }: { layers: Layer[]; text: MapText }) 
       <div className="panel" aria-live="polite">
         {chosen ? (
           <>
-            <h3>{fill(t.cityLines, { city: chosen.name })}</h3>
+            <h3>{chosen.name}</h3>
+            {layers.length === 1 ? (
+              <>
+                <div className="verdict">
+                  {chosenInfo?.good.map((th) => <span key={th} className={`tag ${th}`}>{text.themes[th]}</span>)}
+                  {chosenInfo?.hard ? <span className="tag hard">{t.demanding}</span> : null}
+                  {chosenInfo && !chosenInfo.good.length && !chosenInfo.hard ? <span className="tag">{t.neutral}</span> : null}
+                </div>
+                <p>{chosenInfo?.hard ? fill(t.verdictHard, { city: chosen.name })
+                  : chosenInfo?.good.length ? fill(t.verdictGood, { city: chosen.name, themes: chosenInfo.good.map((th) => text.themes[th].toLowerCase()).join(", ") })
+                  : chosenInfo?.hits.length ? fill(t.verdictMixed, { city: chosen.name }) : t.cityNone}</p>
+              </>
+            ) : null}
             {layers.map((layer) => {
               const hits = hitsOf(layer, chosen);
               return (
@@ -200,7 +215,7 @@ export function EuropeMap({ layers, text }: { layers: Layer[]; text: MapText }) 
                       {hits.map((h) => (
                         <li key={h.line.key}>
                           <span className={`orb ${h.line.planet}`} aria-hidden="true" />
-                          <span><b>{h.line.planetName}</b> {h.line.angleName.toLowerCase()}</span>
+                          <span><b>{h.line.planetName}</b> {h.line.angleName.toLowerCase()}<br /><span className="muted small">{h.line.meaning}</span></span>
                           <span className="muted">{fill(t.km, { km: String(h.km) })}</span>
                         </li>
                       ))}
@@ -209,16 +224,22 @@ export function EuropeMap({ layers, text }: { layers: Layer[]; text: MapText }) 
                 </div>
               );
             })}
-            <p style={{ margin: 0 }}><Link href={`${text.cityBase}/${chosen.slug}`} prefetch={false}>{fill(t.cityPage, { city: chosen.name })}</Link></p>
+            {layers.length === 1 && firstHit ? <Explain todo={firstHit.use} labels={text.result} /> : null}
+            <p style={{ margin: "14px 0 0" }}><Link href={`${text.cityBase}/${chosen.slug}`} prefetch={false}>{fill(t.cityPage, { city: chosen.name })}</Link></p>
           </>
-        ) : <p className="muted" style={{ margin: 0 }}>{t.cityPrompt}</p>}
+        ) : (
+          <>
+            <p className="kicker">{t.howTitle}</p>
+            <ul className="reasons">{t.how.map((x) => <li key={x}>{x}</li>)}</ul>
+          </>
+        )}
       </div>
 
       <details className="line-toggles" open={widthPx >= 560}>
         <summary>{t.linesTitle}: {t.linesHelp}</summary>
         <div className="chips">
           {planets.map((p) => (
-            <button key={p.planet} type="button" className="chip" aria-pressed={!hidden.has(p.planet)}
+            <button key={p.planet} type="button" className="chip toggle" aria-pressed={!hidden.has(p.planet)}
               onClick={() => setHidden((h) => { const n = new Set(h); if (n.has(p.planet)) n.delete(p.planet); else n.add(p.planet); return n; })}>
               <span className={`orb ${p.planet}`} style={{ fontSize: 14 }} aria-hidden="true" /> {p.planetName}
             </button>

@@ -148,7 +148,7 @@ function lineLabelPoint(path: LinePath): [number, number] {
 }
 
 /** Static Europe map with every line of a chart and optional city markers. */
-export function europeMapSvg(chart: Chart, markers: MapMarker[], title: string, theme: SvgTheme = "light"): string {
+export function europeMapSvg(chart: Chart, markers: MapMarker[], title: string, theme: SvgTheme = "light", labels = true): string {
   const T = THEMES[theme];
   const paths = linePaths(subPoints(chart), EUROPE_BOX);
   const out: string[] = [
@@ -160,6 +160,7 @@ export function europeMapSvg(chart: Chart, markers: MapMarker[], title: string, 
     const color = planetColor(path.planet, theme);
     const dash = path.angle === "ic" || path.angle === "dsc" ? ` stroke-dasharray="7 5"` : "";
     out.push(`<path d="${pathFromLonLat(path.points)}" fill="none" stroke="${color}" stroke-width="2.2"${dash} stroke-linecap="round"/>`);
+    if (!labels) continue;
     const [lx, ly] = lineLabelPoint(path);
     out.push(`<circle cx="${lx}" cy="${ly}" r="11" fill="${T.halo}" stroke="${color}" stroke-width="1.2"/>`);
     out.push(`<text x="${lx}" y="${ly}" font-family="${SYMBOL_FONT}" font-size="15" fill="${color}" text-anchor="middle" dominant-baseline="central">${PLANET_GLYPH[path.planet]}</text>`);

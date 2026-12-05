@@ -10,7 +10,7 @@ import { yearTransits, yearLunations } from "../src/lib/engine/transits";
 test("prices match the price list (euro cents, VAT included)", () => {
   assert.deepEqual(
     Object.fromEntries(Object.entries(PRODUCTS).map(([k, v]) => [k, v.priceCents])),
-    { year2027: 1400, map: 1400, portrait: 900, couple: 1900, bundle: 2900 },
+    { year2027: 1400, map: 1400, portrait: 900, couple: 1900, move: 1400, bundle: 2900 },
   );
   assert.equal(ADDON_PRICE_CENTS, 900);
 });
@@ -63,4 +63,23 @@ test("without a birth time: no angles, no houses, no Moon transits", () => {
   assert.equal(chart.angles, null);
   assert.equal(chart.houses, null);
   assert.ok(yearTransits(chart).every((t) => t.natal !== "moon" && t.natal !== "asc" && t.natal !== "mc"));
+});
+
+test("Move to Europe: score, months and EU-only cities", async () => {
+  const { moveReading, moveCities, EU_COUNTRIES } = await import("../src/lib/engine/move");
+  const { CITIES } = await import("../src/lib/cities");
+  const chart = buildChart({ name: "T", date: "1996-11-18", time: "07:25", place: "Pune", lat: 18.5204, lon: 73.8567, tz: "Asia/Kolkata" });
+  const r = moveReading(chart);
+  assert.ok(r.score >= 0 && r.score <= 100);
+  assert.equal(r.months.length, 12);
+  assert.ok(["quiet", "possible", "open", "strong"].includes(r.band));
+  for (const w of r.windows) for (let m = w.from; m <= w.to; m++) assert.equal(r.months[m].status, "go");
+  const cities = moveCities(chart, CITIES);
+  assert.ok(cities.length > 100);
+  assert.ok(cities.every((c) => EU_COUNTRIES.has(c.city.country)));
+  assert.ok(cities[0].fit >= cities[cities.length - 1].fit);
+  // Without a birth time there are no houses and no lines, so no cities and no house-based signals.
+  const noTime = buildChart({ name: "T", date: "1987-04-03", time: null, place: "Chennai", lat: 13.08, lon: 80.27, tz: "Asia/Kolkata" });
+  assert.equal(moveCities(noTime, CITIES).length, 0);
+  assert.equal(moveReading(noTime).year.length, 0);
 });

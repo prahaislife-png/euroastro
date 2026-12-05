@@ -6,6 +6,7 @@ import { buildYear2027 } from "./year2027";
 import { buildPortrait } from "./portrait";
 import { buildCouple } from "./couple";
 import { buildMap } from "./map";
+import { buildMove } from "./move";
 import { esc } from "./html";
 
 export type RenderedReport = {
@@ -20,6 +21,7 @@ export function renderReport(product: ReportId, birth: OrderBirth, locale: Local
     case "year2027": return buildYear2027(birth.a, locale);
     case "portrait": return buildPortrait(birth.a, locale);
     case "map": return buildMap(birth.a, locale);
+    case "move": return buildMove(birth.a, locale);
     case "couple":
       if (!birth.b) throw new Error("Couple report needs two people");
       return buildCouple(birth.a, birth.b, locale);

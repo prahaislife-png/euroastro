@@ -5,9 +5,9 @@ import { Title } from "@/components/Title";
 import { fmt, formatPrice, getMessages, localePath } from "@/i18n";
 import { pageLocale, price } from "@/lib/page";
 import { PRODUCTS } from "@/lib/products";
-import { SAMPLE_A } from "@/lib/sample";
-import { buildChart } from "@/lib/engine/chart";
-import { europeMapSvg } from "@/lib/reports/svg";
+import { getContent } from "@/content";
+import { Art } from "@/components/Art";
+import { Reveal, Tilt } from "@/components/Motion";
 
 const CARDS = [
   { id: "year2027", href: "/2027", orbs: ["saturn", "jupiter", "sun"] },
@@ -18,9 +18,8 @@ const CARDS = [
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const locale = await pageLocale(params);
-  const m = getMessages(locale), h = m.home;
+  const m = getMessages(locale), h = m.home, mv = getContent(locale).move;
   const full = PRODUCTS.map.priceCents + PRODUCTS.year2027.priceCents + PRODUCTS.portrait.priceCents;
-  const sampleMap = europeMapSvg(buildChart(SAMPLE_A), [], h.mapTitle, "dark");
   return (
     <>
       <section className="hero">
@@ -35,7 +34,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <Link className="btn secondary" href={localePath(locale, "/2027")}>{h.cta2027}</Link>
             </div>
           </div>
-          <LiveSky locale={locale} />
+          <Tilt><LiveSky locale={locale} /></Tilt>
         </div>
       </section>
 
@@ -44,7 +43,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <p className="kicker">{h.productsKicker}</p>
           <h2><Title text={h.productsTitle} /></h2>
           <p className="lead">{h.productsLead}</p>
-          <div className="cells four" style={{ marginTop: 32 }}>
+          <Reveal className="cells four" >
             {CARDS.map((c, i) => (
               <Link key={c.id} className="cell" href={localePath(locale, c.href)} prefetch={false}>
                 <p className="label"><span>0{i + 1}</span><span>{price(c.id, locale)}</span></p>
@@ -53,7 +52,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 <p className="muted" style={{ margin: 0 }}>{m.products[c.id].short}</p>
               </Link>
             ))}
-          </div>
+          </Reveal>
           <div className="cells" style={{ marginTop: 16 }}>
             <div className="cell" style={{ flexDirection: "row", flexWrap: "wrap", gap: 16, alignItems: "center", justifyContent: "space-between" }}>
               <div>
@@ -72,6 +71,23 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
+      <section className="section">
+        <div className="wrap">
+          <Reveal className="banner">
+            <div className="art-wrap"><Art name="traveller" alt="" width={960} height={768} className="wide" /></div>
+            <div>
+              <p className="kicker">{mv.kicker}</p>
+              <h2><Title text={mv.title} /></h2>
+              <p className="lead">{mv.short}</p>
+              <div className="btn-row">
+                <Link className="btn gold" href={localePath(locale, "/move-to-europe")} prefetch={false}>{mv.submit}</Link>
+                <Link className="btn secondary" href={localePath(locale, "/sample/move")} prefetch={false}>{m.sample.link}</Link>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       <section className="section dark">
         <div className="wrap split">
           <div>
@@ -84,7 +100,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </div>
           </div>
           <div>
-            <div className="map-frame" dangerouslySetInnerHTML={{ __html: sampleMap }} />
+            {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG file kept out of the page's HTML */}
+            <div className="map-frame"><img src="/map/sample.svg" alt={h.mapCaption} width={862} height={770} loading="lazy" decoding="async" /></div>
             <p className="small muted" style={{ marginTop: 10 }}>{h.mapCaption}</p>
           </div>
         </div>
@@ -94,7 +111,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <div className="wrap">
           <p className="kicker">{h.howKicker}</p>
           <h2><Title text={h.howTitle} /></h2>
-          <div className="cells three steps" style={{ marginTop: 28 }}>
+          <Reveal className="cells three steps">
             {h.how.map((s, i) => (
               <div className="cell" key={s.title}>
                 <p className="label"><span>0{i + 1}</span></p>
@@ -102,7 +119,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 <p className="muted" style={{ margin: 0 }}>{s.text}</p>
               </div>
             ))}
-          </div>
+          </Reveal>
           <div className="cells two" style={{ marginTop: 16 }}>
             <div className="cell">
               <p className="label"><span>{h.accuracyLabel}</span></p>
@@ -120,6 +137,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       <section className="section alt">
         <div className="wrap narrow faq">
+          <div className="art-wrap small"><Art name="astronomer" alt="" width={800} height={1000} /></div>
           <p className="kicker">{h.faqKicker}</p>
           <h2><Title text={h.faqTitle} /></h2>
           {h.faq.map((q) => (

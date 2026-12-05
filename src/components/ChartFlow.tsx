@@ -6,6 +6,7 @@ import type { Messages } from "@/i18n";
 import type { BirthData, FreeChart } from "@/lib/free-types";
 import { BirthFields, draftFromBirth, emptyDraft, loadStoredBirth, storeBirth, validateDraft, type BirthDraft } from "./BirthFields";
 import { SignTiles } from "./ReportFlow";
+import { Explain } from "./Explain";
 
 export type ChartText = {
   form: Messages["form"];
@@ -13,6 +14,7 @@ export type ChartText = {
   products: Messages["products"];
   monthNames: string[];
   unlock: Messages["unlock"];
+  result: Messages["result"];
   prices: { portrait: string; year2027: string; map: string };
   paths: { portrait: string; year2027: string; map: string };
 };
@@ -79,6 +81,7 @@ export function ChartFlow({ locale, text }: { locale: string; text: ChartText })
           { label: chart.rising ? fill(t.rising, { sign: chart.rising.name }) : t.risingUnknown, tile: chart.rising, fallback: t.risingUnknownText, orb: "asc" },
         ]} />
         <div className="wheel" dangerouslySetInnerHTML={{ __html: chart.wheel }} />
+        <Explain means={chart.meaning} todo={chart.todo} labels={text.result} />
         <h3 style={{ marginTop: 24 }}>{t.tableTitle}</h3>
         <table className="plain">
           <thead><tr><th>{t.planet}</th><th>{t.sign}</th><th>{t.house}</th></tr></thead>

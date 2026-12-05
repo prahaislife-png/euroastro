@@ -116,7 +116,8 @@ export function ReportFlow({ kind, locale, text, returnPath }: { kind: Kind; loc
                     {preview.data.headline.dates.length ? (
                       <p>{fill(text.landing2027.headlineDates, { dates: preview.data.headline.dates.join(", ") })}</p>
                     ) : null}
-                    <p className="muted">{text.landing2027.headlineLocked}</p>
+                    <p>{preview.data.headline.meaning}</p>
+                    <p className="muted small">{text.landing2027.headlineLocked}</p>
                   </>
                 ) : (
                   <p>{text.landing2027.headlineNone}</p>

@@ -7,7 +7,7 @@ import { longitude, signIndex, signOf } from "../engine/core";
 import {
   REPORT_YEAR, TRANSIT_PLANETS, monthlyPlacement, yearLunations, yearRetrogrades, yearTransits, type TransitHit,
 } from "../engine/transits";
-import { esc, fill, fmtDay, fmtDayShort, h2, h3, joinList, note, ordinalHouse, p, section } from "./html";
+import { esc, fill, fmtDay, fmtDayShort, h2, h3, joinList, note, ordinalHouse, p, remedy, section, todo } from "./html";
 import { birthLine, disclaimer, reportHead, threeSigns, wheelFigure, wrap } from "./common";
 import type { RenderedReport } from "./index";
 
@@ -28,7 +28,7 @@ type Personal = (typeof PERSONAL)[number];
 const isPersonal = (p: string): p is Personal => (PERSONAL as readonly string[]).includes(p);
 
 /** The dedicated reading for a transit: text and advice. */
-function transitReading(hit: TransitHit, locale: Locale): { text: string; advice: string } {
+export function transitReading(hit: TransitHit, locale: Locale): { text: string; advice: string } {
   const c = getContent(locale);
   const nature = natureOf(hit.aspect);
   return isPersonal(hit.natal) ? c.transitTexts[hit.transit][hit.natal][nature] : c.cycleTexts[hit.transit][nature];
@@ -65,7 +65,7 @@ function transitCard(hit: TransitHit, chart: Chart, locale: Locale, top = false)
     }));
   }
   const context = natalContext(hit, chart, locale);
-  return `<div class="ea-card"><h3>${transitTitle(hit, locale)}</h3>${top ? p(esc(c.year.weightTop), "ea-meta") : ""}${p(esc(reading.text))}${context ? p(context) : ""}<p class="ea-meta">${meta.join(" ")}</p>${p(esc(reading.advice), "ea-advice")}</div>`;
+  return `<div class="ea-card"><h3>${transitTitle(hit, locale)}</h3>${top ? p(esc(c.year.weightTop), "ea-meta") : ""}${p(esc(reading.text))}${context ? p(context) : ""}<p class="ea-meta">${meta.join(" ")}</p>${todo(c.labels.todo, reading.advice)}${remedy(c.labels.remedy, c.practice[hit.transit])}</div>`;
 }
 
 export function buildYear2027(birth: BirthInput, locale: Locale): RenderedReport {

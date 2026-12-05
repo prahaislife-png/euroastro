@@ -5,7 +5,7 @@ import type { BirthInput } from "../birth";
 import { buildChart } from "../engine/chart";
 import { THEMES, lineThemeWeight, scoreCities, type CityScore, type LineHit, type Theme } from "../engine/lines";
 import { CITIES, countryName, type City } from "../cities";
-import { esc, fill, h2, h3, note, p, section } from "./html";
+import { esc, fill, h2, h3, note, p, remedy, section, todo } from "./html";
 import { birthLine, disclaimer, planetGlyph, reportHead, threeSigns, wrap } from "./common";
 import { COLORS, europeMapSvg, type MapMarker } from "./svg";
 import type { RenderedReport } from "./index";
@@ -54,7 +54,7 @@ export function buildMap(birth: BirthInput, locale: Locale): RenderedReport {
     for (const s of best[theme]) {
       const relevant = s.hits.filter((h) => lineThemeWeight(h.planet, h.angle, theme) > 0.3).slice(0, 2);
       themed.push(`<div class="ea-card"><div class="ea-score"><h3>${cityHead(s)}</h3><b style="color:${COLORS[theme]}">${fill(t.scoreLabel, { score: s.scores[theme] })}</b></div>${relevant
-        .map((h) => `<p class="ea-meta">${hitLabel(h)}</p>${p(esc(c.lineCombo[h.planet][h.angle]))}`).join("")}</div>`);
+        .map((h) => `<p class="ea-meta">${hitLabel(h)}</p>${p(esc(c.lineTheme[h.planet][theme]))}`).join("")}${relevant[0] ? todo(c.labels.todo, c.lineUse[relevant[0].planet]) : ""}</div>`);
     }
   }
   if (!anyBest) themed.push(note(t.noEurope));
@@ -78,13 +78,13 @@ export function buildMap(birth: BirthInput, locale: Locale): RenderedReport {
   const lines = [...byLine.values()].map((e) => {
     e.cities.sort((x, y) => x.km - y.km);
     return h3(`${c.points[e.hit.planet].name}: ${c.angleNames[e.hit.angle].name.toLowerCase()}`)
-      + p(`${planetGlyph(e.hit.planet)} ${esc(c.lineCombo[e.hit.planet][e.hit.angle])}`)
+      + p(`${planetGlyph(e.hit.planet)} ${esc(c.lineCombo[e.hit.planet][e.hit.angle])} ${esc(c.angleNames[e.hit.angle].frame)}`)
+      + todo(c.labels.todo, c.lineUse[e.hit.planet])
       + `<p class="ea-meta">${fill(t.lineCities, { cities: e.cities.slice(0, 5).map((x) => `${x.city.name} (${Math.round(x.km / 10) * 10} km)`).join(", ") })}</p>`;
   });
   if (lines.length) {
-    const planetsShown = [...new Set([...byLine.values()].map((e) => e.hit.planet))];
     parts.push(section("", h2(t.allLinesTitle) + p(esc(t.allLinesIntro)) + lines.join("")
-      + planetsShown.map((pl) => `<p class="ea-meta">${esc(c.linePlanet[pl])}</p>`).join("")));
+      + ""));
   }
 
   // Demanding places
@@ -93,7 +93,7 @@ export function buildMap(birth: BirthInput, locale: Locale): RenderedReport {
     .sort((x, y) => y.hits[0].strength - x.hits[0].strength).slice(0, 5);
   if (care.length) {
     parts.push(section("", h2(t.careTitle) + p(esc(t.careIntro)) + care.map((s) =>
-      `<div class="ea-card"><h3>${cityHead(s)}</h3><p class="ea-meta">${hitLabel(s.hits[0])}</p>${p(esc(c.lineCombo[s.hits[0].planet][s.hits[0].angle]))}</div>`).join("")));
+      `<div class="ea-card"><h3>${cityHead(s)}</h3><p class="ea-meta">${hitLabel(s.hits[0])}</p>${p(esc(c.lineCombo[s.hits[0].planet][s.hits[0].angle]))}${todo(c.labels.todo, c.lineUse[s.hits[0].planet])}${remedy(c.labels.remedy, c.practice[s.hits[0].planet])}</div>`).join("")));
   }
 
   parts.push(section("", h2(t.closingTitle) + p(esc(t.closing)) + disclaimer(locale)));

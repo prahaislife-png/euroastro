@@ -29,6 +29,13 @@ export const REPORT_CSS = `
 .ea-report .ea-card h3{margin-top:0;font-size:1.55em;font-weight:460;letter-spacing:-.018em}
 .ea-report .ea-meta{font-size:.86em;color:#6a6880;margin:0 0 .6em}
 .ea-report .ea-advice{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:1.22em;line-height:1.4;border-left:2px solid #b08535;padding:.1em 0 .1em .85em;margin:.9em 0 1em}
+.ea-report .ea-label{display:block;font-family:Inter,sans-serif;font-style:normal;font-size:.56em;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#b08535;margin-bottom:.45em}
+.ea-report .ea-remedy{background:#f1ead9;padding:.85em 1em;margin:.9em 0 1em;font-size:.97em;border-radius:2px}
+.ea-report .ea-remedy .ea-label{font-size:.7em}
+.ea-report .ea-big{font-family:Fraunces,Georgia,serif;font-size:4.6em;font-weight:420;line-height:1;letter-spacing:-.04em;margin:.1em 0 .15em}
+.ea-report .ea-tag{display:inline-block;font-size:.66em;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:.3em .8em;border:1px solid #17163a;border-radius:99px;margin-right:.6em;vertical-align:middle}
+.ea-report .ea-tag.go{background:#17163a;color:#fbf8f1}
+.ea-report .ea-tag.wait{border-color:#b08535;color:#8a6722}
 .ea-report .ea-month{border-top:1px solid #d9d2c0;padding:1.3em 0 .2em}
 .ea-report .ea-month h3{margin:0 0 .5em;font-size:1.7em;font-weight:440;letter-spacing:-.02em}
 .ea-report .ea-figure{margin:1.6em auto;max-width:440px}
@@ -67,11 +74,11 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ea-report .ea-head h1{font-size:46pt}
 .ea-report .ea-brand{display:block;font-family:Fraunces,Georgia,serif;font-size:13pt;letter-spacing:.06em;margin:0 0 30mm}
 .ea-report .ea-head .ea-figure{margin:auto auto 0;max-width:118mm;width:100%}
-.ea-report .ea-head .ea-figure.wide{max-width:none}
+.ea-report .ea-head .ea-figure.wide{max-width:132mm}
 .ea-report .ea-head .ea-three{margin-top:10mm}
 .ea-report h2,.ea-report h3{break-after:avoid;break-inside:avoid}
 .ea-report h2+p{break-after:avoid}
 .ea-report .ea-card h3,.ea-report .ea-card .ea-meta{break-after:avoid}
-.ea-report .ea-advice{break-inside:avoid}
+.ea-report .ea-advice,.ea-report .ea-remedy{break-inside:avoid}
 .ea-report p{orphans:3;widows:3}
 `;

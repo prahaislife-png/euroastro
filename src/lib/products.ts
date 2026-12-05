@@ -1,10 +1,10 @@
 // What is sold and for how much. Prices are in euro cents and include VAT.
 // Display names and descriptions live in the i18n messages (products.*).
 
-export const REPORT_IDS = ["year2027", "map", "portrait", "couple"] as const;
+export const REPORT_IDS = ["year2027", "map", "portrait", "couple", "move"] as const;
 export type ReportId = (typeof REPORT_IDS)[number];
 
-export const PRODUCT_IDS = ["year2027", "map", "portrait", "couple", "bundle"] as const;
+export const PRODUCT_IDS = ["year2027", "map", "portrait", "couple", "move", "bundle"] as const;
 export type ProductId = (typeof PRODUCT_IDS)[number];
 
 type Product = { priceCents: number; reports: readonly ReportId[]; needsPartner: boolean };
@@ -14,6 +14,7 @@ export const PRODUCTS: Record<ProductId, Product> = {
   map: { priceCents: 1400, reports: ["map"], needsPartner: false },
   portrait: { priceCents: 900, reports: ["portrait"], needsPartner: false },
   couple: { priceCents: 1900, reports: ["couple"], needsPartner: true },
+  move: { priceCents: 1400, reports: ["move"], needsPartner: false },
   bundle: { priceCents: 2900, reports: ["map", "year2027", "portrait"], needsPartner: false },
 };
 

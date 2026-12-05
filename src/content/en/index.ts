@@ -8,3 +8,8 @@ export { couple, coupleThemes, elementPairs, pairAspect, pairNoun } from "./coup
 export { portrait, mapReport } from "./reports";
 export { cityPage } from "./cities";
 export { legal, type LegalPage } from "./legal";
+export { practice, elementRemedy, labels } from "./practice";
+export { pairCore, natalNature, coupleNature } from "./pairs";
+export { linkRemedy, themeRemedy } from "./couple-remedies";
+export { lineTheme, lineUse, cityVerdict } from "./mapx";
+export { move } from "./move";

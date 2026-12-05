@@ -22,7 +22,7 @@ export default async function Page({ params }: PageProps<"/[lang]/chart">) {
         <p className="lead">{m.chart.lead}</p>
         <div style={{ marginTop: 24 }}>
           <ChartFlow locale={locale} text={{
-            form: m.form, chart: m.chart, products: m.products, monthNames: getContent(locale).year.monthNames, unlock: m.unlock,
+            form: m.form, chart: m.chart, products: m.products, monthNames: getContent(locale).year.monthNames, unlock: m.unlock, result: m.result,
             prices: { portrait: price("portrait", locale), year2027: price("year2027", locale), map: price("map", locale) },
             paths: { portrait: localePath(locale, "/portrait"), year2027: localePath(locale, "/2027"), map: localePath(locale, "/map") },
           }} />

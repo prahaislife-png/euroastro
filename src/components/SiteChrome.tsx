@@ -18,6 +18,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     { href: "/map", label: m.nav.map },
     { href: "/portrait", label: m.nav.portrait },
     { href: "/couple", label: m.nav.couple },
+    { href: "/move-to-europe", label: m.nav.move },
     { href: "/chart", label: m.nav.chart },
     { href: "/gift", label: m.nav.gift },
   ];
@@ -77,6 +78,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               <FooterLink locale={locale} href="/map">{m.nav.map}</FooterLink>
               <FooterLink locale={locale} href="/portrait">{m.nav.portrait}</FooterLink>
               <FooterLink locale={locale} href="/couple">{m.nav.couple}</FooterLink>
+              <FooterLink locale={locale} href="/move-to-europe">{m.nav.move}</FooterLink>
               <FooterLink locale={locale} href="/gift">{m.nav.gift}</FooterLink>
             </ul>
           </div>

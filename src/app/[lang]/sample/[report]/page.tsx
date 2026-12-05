@@ -5,7 +5,7 @@ import { fmt, getMessages, isLocale, locales, localePath, toLocale } from "@/i18
 import { isReportId } from "@/lib/products";
 import { fmtBirth } from "@/lib/reports/html";
 import { REPORT_CSS } from "@/lib/reports/styles";
-import { SAMPLE_A, SAMPLE_B, SAMPLE_BUY_PATH, SAMPLE_REPORTS, samplePdfPath, sampleReport } from "@/lib/sample";
+import { SAMPLE_A, SAMPLE_B, SAMPLE_BUY_PATH, SAMPLE_INDIA, SAMPLE_REPORTS, samplePdfPath, sampleReport } from "@/lib/sample";
 import { price } from "@/lib/page";
 
 // Fully prerendered: a sample is public by design and the same for everyone.
@@ -30,7 +30,7 @@ export default async function Page({ params }: PageProps<"/[lang]/sample/[report
   const m = getMessages(locale), t = m.sample;
   const name = m.products[report].name;
   const person = (b: typeof SAMPLE_A) => fmt(t.who, { name: b.name, birth: fmtBirth(b, locale) });
-  const who = report === "couple" ? fmt(t.whoCouple, { a: person(SAMPLE_A), b: person(SAMPLE_B) }) : person(SAMPLE_A);
+  const who = report === "couple" ? fmt(t.whoCouple, { a: person(SAMPLE_A), b: person(SAMPLE_B) }) : person(report === "move" ? SAMPLE_INDIA : SAMPLE_A);
   const buy = localePath(locale, SAMPLE_BUY_PATH[report]);
   const cta = fmt(t.cta, { report: name });
   return (

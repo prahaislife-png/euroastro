@@ -13,6 +13,6 @@ export default async function Page({ params }: PageProps<"/[lang]/2027">) {
   const t = getMessages(locale).landing2027;
   return (
     <Landing locale={locale} kind="year2027" title={t.title} lead={t.lead} offerTitle={t.offerTitle} includes={t.includes}
-      returnPath={localePath(locale, "/2027")} note={t.sampleNote} />
+      returnPath={localePath(locale, "/2027")} note={t.sampleNote} art={{ name: "astronomer", width: 800, height: 1000 }} />
   );
 }

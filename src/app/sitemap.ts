@@ -4,7 +4,7 @@ import { CITIES } from "@/lib/cities";
 import { env } from "@/lib/env";
 
 const PAGES = ["/", "/2027", "/map", "/portrait", "/couple", "/chart", "/duo", "/gift", "/city", "/terms", "/privacy", "/withdrawal", "/imprint",
-  "/sample/year2027", "/sample/map", "/sample/portrait", "/sample/couple"];
+  "/sample/year2027", "/sample/map", "/sample/portrait", "/sample/couple", "/sample/move", "/move-to-europe"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = env.appUrl;

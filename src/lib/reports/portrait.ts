@@ -4,7 +4,11 @@ import { getContent } from "@/content";
 import type { BirthInput } from "../birth";
 import { buildChart, dominant, natureOf, risingSign } from "../engine/chart";
 import { PLANETS } from "../engine/core";
-import { esc, fill, h2, h3, note, ordinalHouse, p, section } from "./html";
+import { esc, fill, h2, h3, note, ordinalHouse, p, remedy, section, todo } from "./html";
+import type { PointId } from "../engine/chart";
+
+// When two planets clash, the remedy belongs to the heavier one.
+const HEAVY: PointId[] = ["pluto", "neptune", "uranus", "saturn", "mars", "jupiter", "moon", "sun", "venus", "mercury"];
 import { birthLine, disclaimer, planetGlyph, reportHead, signGlyph, threeSigns, wheelFigure, wrap } from "./common";
 import type { RenderedReport } from "./index";
 
@@ -24,14 +28,16 @@ export function buildPortrait(birth: BirthInput, locale: Locale): RenderedReport
 
   // Sun, Moon, rising
   const three: string[] = [h2(t.bigThreeTitle)];
-  three.push(h3(fill(t.sunTitle, { sign: c.signs[pl.sun.sign].name })) + p(esc(c.signs[pl.sun.sign].sun)));
+  three.push(h3(fill(t.sunTitle, { sign: c.signs[pl.sun.sign].name })) + p(esc(c.signs[pl.sun.sign].sun)) + remedy(c.labels.remedy, c.practice.sun));
   if (chart.moonSignUncertain) three.push(note(c.year.moonUncertain.replace("{a}", c.signs[pl.moon.sign].name).replace("{b}", "the neighbouring sign")));
-  else three.push(h3(fill(t.moonTitle, { sign: c.signs[pl.moon.sign].name })) + p(esc(c.signs[pl.moon.sign].moon)));
+  else three.push(h3(fill(t.moonTitle, { sign: c.signs[pl.moon.sign].name })) + p(esc(c.signs[pl.moon.sign].moon)) + remedy(c.labels.remedy, c.practice.moon));
   if (rising) three.push(h3(fill(t.risingTitle, { sign: c.signs[rising].name })) + p(esc(c.signs[rising].rising)));
   parts.push(section("", three.join("")));
 
   // Elements and modes
-  parts.push(section("", h2(t.balanceTitle) + p(esc(c.elements[dominant(chart.elements)].dominant)) + p(esc(c.modes[dominant(chart.modes)].dominant))));
+  const thin = (Object.keys(chart.elements) as (keyof typeof chart.elements)[]).reduce((x, y) => (chart.elements[y] < chart.elements[x] ? y : x));
+  parts.push(section("", h2(t.balanceTitle) + p(esc(c.elements[dominant(chart.elements)].dominant)) + p(esc(c.modes[dominant(chart.modes)].dominant))
+    + p(esc(c.elementRemedy[thin].lack)) + todo(c.labels.todo, c.elementRemedy[thin].remedy)));
 
   // Mercury, Venus, Mars
   const personal: string[] = [h2(t.personalTitle)];
@@ -60,7 +66,12 @@ export function buildPortrait(birth: BirthInput, locale: Locale): RenderedReport
   const aspects = chart.aspects.slice(0, 6).map((a) => {
     const A = c.points[a.a], B = c.points[a.b];
     const heading = `${A.name} ${c.aspectNames[a.aspect].name} ${B.name}`;
-    return h3(heading) + p(fill(c.natalAspect[natureOf(a.aspect)], { A: A.name, B: B.name, a: A.stands, b: B.stands }));
+    const core = c.pairCore(a.a, a.b);
+    const nature = natureOf(a.aspect);
+    const heavy = HEAVY.find((x) => x === a.a || x === a.b) ?? a.b;
+    return h3(heading)
+      + p(core ? esc(`${core} ${c.natalNature[nature]}`) : fill(c.natalAspect[nature], { A: A.name, B: B.name, a: A.stands, b: B.stands }))
+      + (nature === "hard" ? remedy(c.labels.remedy, c.practice[heavy]) : "");
   });
   if (aspects.length) parts.push(section("", h2(t.aspectsTitle) + p(esc(t.aspectsIntro)) + aspects.join("")));
 

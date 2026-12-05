@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Title } from "./Title";
+import { Art } from "./Art";
 import { getMessages, localePath, type Locale } from "@/i18n";
 import { flowText, price } from "@/lib/page";
 import type { ProductId } from "@/lib/products";
@@ -7,7 +8,7 @@ import { ReportFlow } from "./ReportFlow";
 
 /** Shared layout of the three report landing pages: pitch on one side, form and checkout on the other. */
 export function Landing({
-  locale, kind, title, lead, offerTitle, includes, returnPath, note,
+  locale, kind, title, lead, offerTitle, includes, returnPath, note, art,
 }: {
   locale: Locale;
   kind: Extract<ProductId, "year2027" | "portrait" | "couple">;
@@ -17,6 +18,7 @@ export function Landing({
   includes: string[];
   returnPath: string;
   note?: string;
+  art?: { name: "astronomer" | "couple" | "portrait"; width: number; height: number };
 }) {
   const m = getMessages(locale);
   return (
@@ -39,6 +41,7 @@ export function Landing({
           <p className="price">{price(kind, locale)}<small>{m.checkout.inclVat}</small></p>
           <p className="muted small">{m.landing2027.delivery}{note ? ` ${note}` : ""}</p>
           <p><Link href={localePath(locale, `/sample/${kind}`)} prefetch={false}>{m.sample.link}</Link></p>
+          {art ? <div className="art-wrap" style={{ marginTop: 18 }}><Art name={art.name} alt="" width={art.width} height={art.height} /></div> : null}
         </div>
       </div>
     </section>

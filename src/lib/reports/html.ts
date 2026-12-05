@@ -17,6 +17,10 @@ export const h2 = (text: string) => `<h2>${esc(text)}</h2>`;
 export const h3 = (text: string) => `<h3>${esc(text)}</h3>`;
 export const section = (cls: string, html: string) => `<section class="ea-sec ${cls}">${html}</section>`;
 export const note = (text: string) => `<p class="ea-note">${esc(text)}</p>`;
+/** "What to do": the action that follows from a reading. */
+export const todo = (label: string, text: string) => `<p class="ea-advice"><span class="ea-label">${esc(label)}</span>${esc(text)}</p>`;
+/** "Remedy": a simple repeatable practice. */
+export const remedy = (label: string, text: string) => `<p class="ea-remedy"><span class="ea-label">${esc(label)}</span>${esc(text)}</p>`;
 
 const tag = (l: Locale) => (l === "en" ? "en-GB" : l);
 
