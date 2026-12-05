@@ -107,7 +107,10 @@ export async function POST(request: Request): Promise<Response> {
     }),
     automatic_tax: { enabled: env.stripeTaxEnabled },
     metadata: { order_id: orderId },
-    payment_intent_data: { metadata: { order_id: orderId } },
+    // The Stripe account is shared with other sites, so the Euroastro name and
+    // colours are set on each checkout rather than on the account.
+    branding_settings: { display_name: m.brand, background_color: "#f7f3ea", button_color: "#17163a", border_style: "rounded" },
+    payment_intent_data: { metadata: { order_id: orderId }, description: `${m.brand} order`, statement_descriptor_suffix: "EUROASTRO" },
     success_url: `${env.appUrl}/order/${orderId}?t=${signToken("order", orderId)}&paid=1`,
     cancel_url: `${env.appUrl}${cancelPath}?cancelled=1`,
     expires_at: Math.floor(Date.now() / 1000) + 2 * 60 * 60,
